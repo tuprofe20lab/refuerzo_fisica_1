@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" href="data:,">
+    <title>TuProfe20 Lab · Refuerzo Integral de Física</title>
+
+    <!-- Tailwind CSS, React 18, ReactDOM y Babel -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- KaTeX para fórmulas matemáticas y físicas nítidas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+        html, body { margin: 0; padding: 0; background: #0a0322; max-width: 100%; overflow-x: hidden; }
+        body { font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; color: #fff; }
+        button { user-select: none; -webkit-user-select: none; min-height: 44px; min-width: 44px; }
+        html { font-size: clamp(14px, min(calc(5px + 0.83vw), calc(3px + 1.75vh)), 36px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+        /* Fondo neón principal */
+        .app-bg {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(255, 0, 170, 0.35), transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(0, 229, 255, 0.30), transparent 40%),
+                radial-gradient(circle at 70% 92%, rgba(198, 255, 0, 0.16), transparent 42%),
+                linear-gradient(135deg, #0a0322 0%, #1b0a52 45%, #33084f 100%);
+        }
+        .blob { position: absolute; width: 42vmax; height: 42vmax; border-radius: 9999px; filter: blur(90px); opacity: 0.24; animation: blobMove 20s ease-in-out infinite; }
+        @keyframes blobMove { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(6vw,-4vh) scale(1.1); } 66% { transform: translate(-5vw,5vh) scale(0.92); } }
+
+        .neon-text { background: linear-gradient(90deg, #00f0ff, #ff3df2, #ffe600); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .neon-text-big { background: linear-gradient(90deg, #00f0ff 0%, #ff3df2 40%, #ff9a00 70%, #c6ff00 100%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; filter: drop-shadow(0 0 18px rgba(255, 61, 242, 0.45)); }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        @keyframes floatUp { 0% { transform: translateY(105vh) rotate(0deg); } 100% { transform: translateY(-110vh) rotate(360deg); } }
+        @keyframes slideInRight { 0% { opacity: 0; transform: translateX(14px); } 100% { opacity: 1; transform: translateX(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+        @keyframes fadeUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes robotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes robotThinkTilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
+        @keyframes robotJump { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px); } }
+        @keyframes robotTalkArmL { 0%, 100% { transform: rotate(45deg); } 50% { transform: rotate(95deg); } }
+        @keyframes robotTalkArmR { 0%, 100% { transform: rotate(-45deg); } 50% { transform: rotate(-95deg); } }
+        @keyframes confettiExplosion { 0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot)); opacity: 0; } }
+        @keyframes finalGlowNeon { 0%, 100% { box-shadow: 0 0 10px rgba(16,185,129,0.45); } 50% { box-shadow: 0 0 28px rgba(198,255,0,0.9); } }
+        @keyframes neonPulse { 0%, 100% { filter: drop-shadow(0 0 3px rgba(255,61,242,0.6)); } 50% { filter: drop-shadow(0 0 10px rgba(255,61,242,1)); } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+        .animate-floatUp { animation: floatUp linear infinite; }
+        .animate-slideInRight { animation: slideInRight 0.3s ease-out forwards; }
+        .animate-popIn { animation: popIn 0.45s cubic-bezier(.2,.9,.3,1.3) both; }
+        .animate-fadeUp { animation: fadeUp 0.35s ease-out both; }
+        .animate-robotFloat { animation: robotFloat 3s ease-in-out infinite; }
+        .animate-robotThinkTilt { animation: robotThinkTilt 2s ease-in-out infinite; }
+        .animate-robotJump { animation: robotJump 1s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+        .animate-robotTalkArmL { animation: robotTalkArmL 0.6s ease-in-out infinite; }
+        .animate-robotTalkArmR { animation: robotTalkArmR 0.6s ease-in-out infinite 0.1s; }
+        .animate-confettiExplosion { animation: confettiExplosion 1.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .animate-finalGlowNeon { animation: finalGlowNeon 1.6s ease-in-out infinite; }
+        .animate-neonPulse { animation: neonPulse 1.4s ease-in-out infinite; }
+        .animate-shake { animation: shake 0.35s ease-in-out 2; }
+
+        .thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.5); border-radius: 9999px; }
+        .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(124,58,237,0.5) transparent; }
+
+        .safe-x { padding-left: max(0.6rem, env(safe-area-inset-left)); padding-right: max(0.6rem, env(safe-area-inset-right)); }
+        .safe-t { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+        .safe-b { padding-bottom: max(0.4rem, env(safe-area-inset-bottom)); }
+        .screen-min { min-height: 100vh; min-height: 100dvh; }
+
+        /* Selector de 20 ejercicios */
+        .ex-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem; }
+        @media (min-width: 560px) { .ex-nav { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .ex-nav { grid-template-columns: repeat(20, minmax(0, 1fr)); } }
+        @media (orientation: landscape) and (max-height: 619px) and (min-width: 760px) { .ex-nav { grid-template-columns: repeat(20, minmax(0, 1fr)); } }
+
+        /* Disposición exacta 50% izquierda (operaciones LaTeX) / 50% derecha (gráfico interactivo) */
+        .split { display: flex; flex-direction: column; }
+        .split-side { width: 100%; border-bottom: 3px solid #cbd5e1; }
+        .split-main { width: 100%; }
+        .scene-h { height: auto; }
+        @media (min-width: 1024px), (orientation: landscape) and (min-width: 640px) {
+            .split { flex-direction: row; }
+            .split-side { flex: 1 1 50%; width: 50%; min-width: 0; border-bottom: 0; border-right: 4px solid #c4b5fd; }
+            .split-main { flex: 1 1 50%; width: 50%; min-width: 0; }
+        }
+        @media (min-width: 1024px) and (min-height: 620px) {
+            .lab-shell { height: 100vh; height: 100dvh; }
+            .lab-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+            .stage { flex: 1 1 0; min-height: 0; }
+            .split { flex: 1 1 0; min-height: 0; }
+            .split-main, .split-side { min-height: 0; }
+            .scroll-y { overflow-y: auto; }
+            .scene-h { height: 100%; }
+        }
+        @media (orientation: landscape) and (max-height: 619px) and (min-width: 640px) {
+            .split { height: calc(100vh - 1rem); height: calc(100dvh - 1rem); }
+            .split-main, .split-side { min-height: 0; }
+            .scroll-y { overflow-y: auto; }
+            .scene-h { height: 100%; }
+            .hide-short { display: none !important; }
+        }
+
+        .viz-box { aspect-ratio: var(--ar); width: 100%; max-height: 70vh; }
+        @media (min-width: 1024px) and (min-height: 620px) { .viz-box { aspect-ratio: auto; flex: 1 1 0; min-height: 8rem; max-height: none; } }
+        @media (orientation: landscape) and (max-height: 619px) and (min-width: 640px) { .viz-box { aspect-ratio: auto; flex: 1 1 0; min-height: 10rem; max-height: none; } }
+
+        /* KaTeX: todas las filas al 100% de opacidad, tamaño y contraste */
+        .katex { font-weight: 800 !important; }
+        .katex-display { margin: 0 !important; padding: 0 !important; }
+        .m-step .katex, .m-step-old .katex { font-size: clamp(1.04rem, 1.24vw, 1.32rem) !important; color: #0f172a; }
+        .m-final .katex { font-size: clamp(1.1rem, 1.35vw, 1.44rem) !important; color: #065f46; }
+        .m-head .katex { font-size: 1.08em !important; color: #ffe600; }
+        .m-dark .katex { color: #0f172a; }
+        .m-white .katex { color: #ffffff; }
+        .m-inline .katex { font-size: 1.06em !important; }
+        .m-scene .katex { font-size: clamp(1rem, 1.2vw, 1.28rem) !important; color: #0f172a; }
+        .m-card .katex { font-size: 1.02rem !important; color: #0f172a; }
+        .tex-wrap { max-width: 100%; overflow-wrap: anywhere; line-height: 2.05; }
+        .tex-wrap .katex { white-space: normal; }
+        @media (max-width: 640px) { .m-step .katex, .m-step-old .katex { font-size: 1.02rem !important; } .m-final .katex { font-size: 1.08rem !important; } }
+
+        svg text { font-family: 'Nunito', sans-serif; font-weight: 900; paint-order: stroke; }
+        .geo-t { transition: opacity 0.45s ease, stroke-width 0.3s; }
+        .geo-in { animation: fadeUp 0.45s ease-out both; }
+        .reto-input { min-height: 44px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+            .animate-floatUp, .blob, .animate-confettiExplosion { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, memo, useCallback } = React;
+
+        // =========================================================================
+        // 1. ICONOS SVG INLINE
+        // =========================================================================
+        const Icon = ({ paths, className = "", size = 24, fill = "none", strokeWidth = "2.5" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} dangerouslySetInnerHTML={{ __html: paths }} />
+        );
+        const VolumeX = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>' />;
+        const Volume2 = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' />;
+        const Rocket = (p) => <Icon {...p} paths='<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>' />;
+        const Home = (p) => <Icon {...p} paths='<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' />;
+        const ChevronLeft = (p) => <Icon {...p} paths='<polyline points="15 18 9 12 15 6"/>' />;
+        const ChevronRight = (p) => <Icon {...p} paths='<polyline points="9 18 15 12 9 6"/>' />;
+
+        // =========================================================================
+        // 2. CONTROLADOR DE AUDIO (WEB AUDIO API)
+        // =========================================================================
+        const AudioController = {
+            ctx: null, muted: false, bgmNode: null,
+            init: function() {
+                if (this.ctx) return;
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                } catch (e) {}
+            },
+            startBGM: function() {
+                if (!this.ctx) return;
+                try {
+                    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                    if (this.bgmNode) return;
+                    const mainGain = this.ctx.createGain();
+                    mainGain.gain.value = this.muted ? 0 : 0.04;
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 760;
+                    filter.connect(mainGain);
+                    mainGain.connect(this.ctx.destination);
+                    this.bgmNode = { mainGain, filter, interval: null };
+                    const chords = [[55, 60, 64, 71], [52, 57, 64, 71], [53, 57, 60, 64], [50, 55, 59, 64]];
+                    let chordIndex = 0;
+                    const playChord = () => {
+                        if (!this.ctx || this.ctx.state !== 'running') return;
+                        const chord = chords[chordIndex];
+                        chordIndex = (chordIndex + 1) % chords.length;
+                        chord.forEach((midi, i) => {
+                            const osc = this.ctx.createOscillator();
+                            const gain = this.ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+                            const now = this.ctx.currentTime;
+                            const delay = i * 0.2;
+                            gain.gain.setValueAtTime(0, now + delay);
+                            gain.gain.linearRampToValueAtTime(0.14, now + delay + 2);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 7.5);
+                            osc.connect(gain);
+                            gain.connect(filter);
+                            osc.start(now + delay);
+                            osc.stop(now + delay + 7.5);
+                        });
+                    };
+                    playChord();
+                    this.bgmNode.interval = setInterval(playChord, 6000);
+                } catch (e) {}
+            },
+            play: function(type) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    const now = this.ctx.currentTime;
+                    if (type === 'pop') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(520, now);
+                        osc.frequency.exponentialRampToValueAtTime(840, now + 0.1);
+                        gain.gain.setValueAtTime(0.2, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                        osc.start(now); osc.stop(now + 0.1);
+                    } else if (type === 'pop-reverse') {
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(640, now);
+                        osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+                        gain.gain.setValueAtTime(0.16, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                        osc.start(now); osc.stop(now + 0.12);
+                    } else if (type === 'success') {
+                        osc.disconnect();
+                        [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                            const o = this.ctx.createOscillator();
+                            const g = this.ctx.createGain();
+                            o.type = 'triangle'; o.frequency.value = freq;
+                            o.connect(g); g.connect(this.ctx.destination);
+                            const st = now + (i * 0.07);
+                            g.gain.setValueAtTime(0, st);
+                            g.gain.linearRampToValueAtTime(0.18, st + 0.04);
+                            g.gain.linearRampToValueAtTime(0, st + 0.35);
+                            o.start(st); o.stop(st + 0.35);
+                        });
+                    } else if (type === 'swoosh') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(280, now);
+                        osc.frequency.exponentialRampToValueAtTime(75, now + 0.18);
+                        gain.gain.setValueAtTime(0.16, now);
+                        gain.gain.linearRampToValueAtTime(0.01, now + 0.18);
+                        osc.start(now); osc.stop(now + 0.18);
+                    }
+                } catch (e) {}
+            },
+            toggleMute: function() {
+                this.muted = !this.muted;
+                if (this.bgmNode && this.ctx) {
+                    this.bgmNode.mainGain.gain.setTargetAtTime(this.muted ? 0 : 0.04, this.ctx.currentTime, 0.1);
+                }
+                return this.muted;
+            }
+        };
+        const sfx = (t) => { AudioController.init(); AudioController.play(t); };
+
+        // =========================================================================
+        // 3. ROBOT ASISTENTE Y KATEX
+        // =========================================================================
+        const RobotAssistant = ({ step, maxSteps, isHighlighting }) => {
+            const isFinalStep = step >= maxSteps;
+            const isThinking = step === maxSteps - 1 && maxSteps > 1;
+            const containerAnim = isFinalStep ? 'animate-robotJump' : isThinking ? 'animate-robotThinkTilt' : 'animate-robotFloat';
+            const armL = isFinalStep ? 'rotate-[150deg] animate-pulse' : (step > 0 || isHighlighting) ? 'animate-robotTalkArmL' : 'rotate-45';
+            const armR = isFinalStep ? '-rotate-[150deg] animate-pulse' : (step > 0 || isHighlighting) ? 'animate-robotTalkArmR' : '-rotate-45';
+
+            const eyes = isFinalStep
+                ? <div className="w-full flex justify-between px-1"><div className="w-2.5 h-1.5 bg-emerald-400 rounded-t-full mt-0.5" /><div className="w-2.5 h-1.5 bg-emerald-400 rounded-t-full mt-0.5" /></div>
+                : isHighlighting
+                    ? <div className="w-full flex justify-between px-1"><div className="w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping" /><div className="w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping" /></div>
+                    : step === 0
+                        ? <div className="w-full flex justify-between px-1.5"><div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" /><div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" /></div>
+                        : <div className="w-full flex justify-between px-1"><div className="w-2.5 h-2.5 bg-yellow-400 rounded-full animate-bounce" /><div className="w-2.5 h-2.5 bg-yellow-400 rounded-full animate-bounce" /></div>;
+
+            const mouth = isFinalStep
+                ? <div className="w-4 h-2.5 bg-rose-400 rounded-b-full mt-1" />
+                : (step === 0 && !isHighlighting)
+                    ? <div className="w-3 h-1 bg-cyan-300 rounded-full mt-1" />
+                    : <div className="w-2.5 h-2.5 bg-rose-400 rounded-full mt-1 animate-ping" />;
+
+            return (
+                <div className={`relative flex flex-col items-center drop-shadow-xl select-none ${containerAnim}`}>
+                    <div className="relative z-0 flex flex-col items-center translate-y-1">
+                        <div className={`w-2.5 h-2.5 rounded-full shadow-[0_0_10px_currentColor] z-10 transition-colors duration-300 ${isFinalStep ? 'text-emerald-400 bg-emerald-400' : 'text-yellow-400 bg-yellow-400 animate-pulse'}`} />
+                        <div className="w-1.5 h-3 bg-slate-300" />
+                    </div>
+                    <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-white to-slate-200 rounded-xl border-[2.5px] border-indigo-400 shadow-xl flex flex-col items-center justify-center p-1">
+                        <div className="w-full h-full bg-slate-900 rounded-lg flex flex-col items-center justify-center p-1 shadow-inner border-[1.5px] border-indigo-500">
+                            {eyes}{mouth}
+                        </div>
+                    </div>
+                    <div className={`absolute top-1/2 -left-1.5 w-2 h-4 bg-slate-200 border-[2px] border-indigo-400 rounded-full z-0 origin-top ${armL}`} />
+                    <div className={`absolute top-1/2 -right-1.5 w-2 h-4 bg-slate-200 border-[2px] border-indigo-400 rounded-full z-0 origin-top ${armR}`} />
+                </div>
+            );
+        };
+
+        const KT_OPTS = { throwOnError: false, strict: false, trust: true };
+        const Tex = memo(({ tex, className = '', block = false, wrap = true }) => {
+            const ref = useRef(null);
+            useEffect(() => {
+                if (!ref.current || !window.katex) return;
+                try { window.katex.render((block ? '\\displaystyle ' : '') + tex, ref.current, { ...KT_OPTS, displayMode: false }); }
+                catch (e) { ref.current.textContent = tex; }
+            }, [tex, block]);
+            return <span ref={ref} className={`${block ? 'block' : 'inline'} ${wrap && block ? 'tex-wrap' : ''} ${className}`} />;
+        });
+        const Tx = ({ text, hl = 'text-[#ff2e93]', mathClass = 'm-inline' }) => (
+            <>{String(text).split('$').map((seg, i) => i % 2
+                ? <span key={i} className={mathClass}><Tex tex={seg} /></span>
+                : seg.split('**').map((p, j) => j % 2 ? <strong key={i + '-' + j} className={`font-black ${hl}`}>{p}</strong> : <span key={i + '-' + j}>{p}</span>))}</>
+        );
+
+        // =========================================================================
+        // 4. PIZARRA DIGITAL CON FUNCIÓN SHIFT (HORIZONTAL, VERTICAL Y DIAGONAL 45°)
+        // =========================================================================
+        const PEN_COLORS = [
+            { name: 'Rojo', hex: '#ef4444' },
+            { name: 'Azul', hex: '#2563eb' },
+            { name: 'Verde', hex: '#16a34a' },
+            { name: 'Negro', hex: '#0f172a' },
+            { name: 'Magenta', hex: '#ff2e93' }
+        ];
+
+        const snapStraight = (start, end) => {
+            const dx = end.x - start.x, dy = end.y - start.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 2) return end;
+            // Ajusta al múltiplo más cercano de 45° (horizontal, vertical o diagonal exacta)
+            const angle = Math.atan2(dy, dx);
+            const snapped = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+            return { x: start.x + dist * Math.cos(snapped), y: start.y + dist * Math.sin(snapped) };
+        };
+
+        const useWhiteboard = () => {
+            const canvasRef = useRef(null);
+            const [tool, setTool] = useState('use');
+            const [color, setColor] = useState('#ef4444');
+            const [shiftLock, setShiftLock] = useState(false);
+            const [shiftKeyDown, setShiftKeyDown] = useState(false);
+
+            const pts = useRef([]);
+            const snap = useRef(null);
+            const pid = useRef(null);
+            const hist = useRef([]);
+            const straightMode = useRef(false);
+            const shiftRef = useRef(false);
+
+            const isShiftActive = shiftLock || shiftKeyDown;
+            useEffect(() => { shiftRef.current = isShiftActive; }, [isShiftActive]);
+            const drawing = tool !== 'use';
+
+            useEffect(() => {
+                const cv = canvasRef.current; if (!cv) return;
+                let raf = null;
+                const fit = () => {
+                    if (raf) cancelAnimationFrame(raf);
+                    raf = requestAnimationFrame(() => {
+                        const w = Math.floor(cv.clientWidth), h = Math.floor(cv.clientHeight);
+                        if (w <= 0 || h <= 0 || (cv.width === w && cv.height === h)) return;
+                        let copy = null;
+                        if (cv.width > 0 && cv.height > 0) {
+                            copy = document.createElement('canvas');
+                            copy.width = cv.width; copy.height = cv.height;
+                            copy.getContext('2d').drawImage(cv, 0, 0);
+                        }
+                        cv.width = w; cv.height = h;
+                        if (copy) cv.getContext('2d').drawImage(copy, 0, 0, copy.width, copy.height, 0, 0, w, h);
+                        hist.current = [];
+                    });
+                };
+                const ro = new ResizeObserver(fit); ro.observe(cv); fit();
+                return () => { if (raf) cancelAnimationFrame(raf); ro.disconnect(); };
+            }, []);
+
+            const render = () => {
+                const cv = canvasRef.current, ctx = cv.getContext('2d'), p = pts.current;
+                if (!snap.current || !p.length) return;
+                ctx.putImageData(snap.current, 0, 0);
+                ctx.save();
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                if (tool === 'eraser') {
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = 34;
+                } else if (tool === 'hl') {
+                    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.34;
+                    ctx.strokeStyle = color === '#0f172a' ? '#facc15' : color; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 24;
+                } else {
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 5.5;
+                }
+                ctx.beginPath();
+                if (p.length === 1) {
+                    ctx.arc(p[0].x, p[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (straightMode.current && tool !== 'eraser') {
+                    const start = p[0];
+                    const end = snapStraight(start, p[p.length - 1]);
+                    ctx.moveTo(start.x, start.y);
+                    ctx.lineTo(end.x, end.y);
+                    ctx.stroke();
+                } else {
+                    ctx.moveTo(p[0].x, p[0].y);
+                    for (let i = 1; i < p.length - 1; i++) {
+                        ctx.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+                    }
+                    ctx.lineTo(p[p.length - 1].x, p[p.length - 1].y);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            };
+
+            const pos = (e) => {
+                const r = canvasRef.current.getBoundingClientRect();
+                return { x: e.clientX - r.left, y: e.clientY - r.top };
+            };
+            const down = (e) => {
+                if (!drawing || pid.current !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                const img = ctx.getImageData(0, 0, cv.width, cv.height);
+                hist.current.push(img); if (hist.current.length > 25) hist.current.shift();
+                snap.current = img;
+                pts.current = [pos(e)];
+                straightMode.current = Boolean(e.shiftKey || shiftRef.current);
+                pid.current = e.pointerId;
+                cv.setPointerCapture(e.pointerId);
+                render();
+            };
+            const move = (e) => {
+                if (pid.current !== e.pointerId) return;
+                if (e.shiftKey || shiftRef.current) {
+                    straightMode.current = true;
+                    pts.current = [pts.current[0], pos(e)];
+                } else {
+                    straightMode.current = false;
+                    const evs = e.nativeEvent?.getCoalescedEvents?.() || [];
+                    (evs.length ? evs : [e]).forEach(s => pts.current.push(pos(s)));
+                }
+                render();
+            };
+            const up = () => {
+                if (pid.current === null) return;
+                const cv = canvasRef.current;
+                if (cv && cv.hasPointerCapture(pid.current)) cv.releasePointerCapture(pid.current);
+                pid.current = null;
+                straightMode.current = false;
+            };
+            const clear = () => {
+                sfx('swoosh');
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                hist.current.push(ctx.getImageData(0, 0, cv.width, cv.height));
+                ctx.clearRect(0, 0, cv.width, cv.height);
+            };
+            const undo = () => {
+                const cv = canvasRef.current; if (!hist.current.length) return;
+                sfx('pop-reverse');
+                cv.getContext('2d').putImageData(hist.current.pop(), 0, 0);
+            };
+
+            useEffect(() => {
+                const onDown = (e) => {
+                    if (e.key === 'Shift') setShiftKeyDown(true);
+                    if (e.key === 'Escape') setTool('use');
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undo();
+                };
+                const onUp = (e) => { if (e.key === 'Shift') setShiftKeyDown(false); };
+                const onBlur = () => setShiftKeyDown(false);
+                window.addEventListener('keydown', onDown);
+                window.addEventListener('keyup', onUp);
+                window.addEventListener('blur', onBlur);
+                return () => {
+                    window.removeEventListener('keydown', onDown);
+                    window.removeEventListener('keyup', onUp);
+                    window.removeEventListener('blur', onBlur);
+                };
+            }, []);
+
+            const pick = (t) => { sfx('pop'); setTool(cur => (cur === t && t !== 'use') ? 'use' : t); };
+            const tb = (on, extra = '') => `min-h-[44px] px-2 sm:px-3 rounded-xl font-black text-xs sm:text-sm border-2 border-b-4 active:border-b-2 transition-all flex items-center gap-1 ${on ? extra : 'bg-white text-slate-800 border-slate-300'}`;
+
+            const toolbar = (
+                <div className="flex flex-wrap items-center gap-1.5 bg-white/95 p-1.5 rounded-2xl shadow-md border border-white" role="toolbar" aria-label="Pizarra digital">
+                    <button onClick={() => pick('use')} aria-pressed={tool === 'use'} title="Usar la simulación (Esc)" className={tb(tool === 'use', 'bg-cyan-500 text-white border-cyan-700')}>👆 <span>Usar</span></button>
+                    <button onClick={() => pick('pen')} aria-pressed={tool === 'pen'} title="Lápiz (mantén Shift para trazar rectas)" className={tb(tool === 'pen', 'bg-indigo-600 text-white border-indigo-800')}>✏️ <span className="hidden min-[420px]:inline">Lápiz</span></button>
+                    <button onClick={() => pick('hl')} aria-pressed={tool === 'hl'} title="Resaltador (mantén Shift para rectas)" className={tb(tool === 'hl', 'bg-yellow-300 text-slate-900 border-yellow-500')}>🖍️ <span className="hidden min-[420px]:inline">Resaltador</span></button>
+                    {(tool === 'pen' || tool === 'hl') && (
+                        <button onClick={() => { sfx('pop'); setShiftLock(s => !s); }} aria-pressed={isShiftActive} title="Modo Shift: bloquea líneas rectas (0°, 45°, 90°)"
+                            className={tb(isShiftActive, 'bg-emerald-500 text-white border-emerald-700')}>
+                            📏 <span>Shift {isShiftActive ? 'ON' : ''}</span>
+                        </button>
+                    )}
+                    <button onClick={() => pick('eraser')} aria-pressed={tool === 'eraser'} title="Borrador" className={tb(tool === 'eraser', 'bg-pink-500 text-white border-pink-700')}>🧽 <span className="hidden min-[420px]:inline">Borrador</span></button>
+                    <button onClick={undo} title="Deshacer (Ctrl+Z)" aria-label="Deshacer" className={tb(false)}>↩️</button>
+                    <button onClick={clear} title="Limpiar la pizarra" className={tb(false) + ' !text-rose-600 !border-rose-300'}>🗑️ <span className="hidden min-[420px]:inline">Limpiar</span></button>
+                    {(tool === 'pen' || tool === 'hl') && (
+                        <div className="flex items-center gap-1 pl-1">
+                            {PEN_COLORS.map(c => (
+                                <button key={c.hex} onClick={() => { sfx('pop'); setColor(c.hex); }} title={c.name} aria-label={'Color ' + c.name}
+                                    className={`!min-w-[36px] !min-h-[36px] w-9 h-9 rounded-full border-[3px] transition-transform ${color === c.hex ? 'border-white outline outline-[3px] outline-slate-900 scale-105' : 'border-black/20'}`} style={{ background: c.hex }} />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+
+            const canvas = (
+                <canvas ref={canvasRef} aria-hidden="true"
+                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 60, pointerEvents: drawing ? 'auto' : 'none', touchAction: drawing ? 'none' : 'auto', cursor: drawing ? (tool === 'eraser' ? 'cell' : 'crosshair') : 'default' }}
+                    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} />
+            );
+            return { toolbar, canvas };
+        };
+
+        // =========================================================================
+        // 5. DECORADOS Y COMPONENTES DE INTERFAZ (ESTILO NEÓN TUPROFE20 LAB)
+        // =========================================================================
+        const FloatingBackground = memo(() => {
+            const symbols = ['\\vec{E} = k\\frac{Q}{d^2}', 'P_H = \\rho g h', 'E = \\rho_L g V_s', 'Q = m C_e \\Delta T', 'F = k\\frac{q_1 q_2}{d^2}', 'W = q\\Delta V', 'V = \\frac{k Q}{d}', 'P = \\frac{F}{A}', '\\Sigma Q_G = \\Sigma Q_P', 'V = E \\cdot d', 'k_e = 9\\times10^9', '1\\,\\mu\\text{C}'];
+            const colors = ['#00f0ff', '#ff3df2', '#c6ff00', '#ffe600', '#ff8a00', '#b14bff'];
+            const els = Array.from({ length: 22 }).map((_, i) => ({
+                id: i, symbol: symbols[i % symbols.length], color: colors[i % colors.length],
+                left: `${(i * 4.6 + 2) % 96}%`, dur: `${14 + (i % 7) * 2.3}s`, delay: `-${(i * 1.7) % 22}s`,
+                size: `${1.05 + (i % 4) * 0.35}rem`, op: 0.14 + (i % 3) * 0.05
+            }));
+            return (
+                <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+                    <div className="blob" style={{ background: '#ff00aa', top: '-10%', left: '-8%' }} />
+                    <div className="blob" style={{ background: '#00e5ff', top: '30%', right: '-12%', animationDelay: '-6s' }} />
+                    <div className="blob" style={{ background: '#7c3aed', bottom: '-15%', left: '25%', animationDelay: '-12s' }} />
+                    {els.map(el => (
+                        <div key={el.id} className="absolute font-black animate-floatUp m-white" style={{ left: el.left, bottom: '-15%', fontSize: el.size, opacity: el.op, color: el.color, textShadow: `0 0 12px ${el.color}`, animationDuration: el.dur, animationDelay: el.delay }}>
+                            <Tex tex={`\\color{${el.color}}{${el.symbol}}`} />
+                        </div>
+                    ))}
+                </div>
+            );
+        });
+
+        const Confetti = memo(() => {
+            const colors = ['#ffe600', '#00f0ff', '#ff3df2', '#c6ff00', '#b14bff', '#ff8a00'];
+            const pieces = Array.from({ length: 100 }).map((_, i) => ({
+                id: i, color: colors[i % colors.length], left: `${50 + (Math.random() * 20 - 10)}%`,
+                tx: `${(Math.random() - 0.5) * 1100}px`, ty: `${(Math.random() - 1) * 850}px`, rot: `${Math.random() * 720}deg`, delay: `${Math.random() * 0.2}s`
+            }));
+            return (
+                <div className="fixed inset-0 pointer-events-none z-[200] overflow-hidden" aria-hidden="true">
+                    {pieces.map(p => (
+                        <div key={p.id} className={`absolute w-4 h-4 animate-confettiExplosion ${p.id % 2 ? 'rounded-full' : 'rounded-sm'}`} style={{ backgroundColor: p.color, boxShadow: `0 0 8px ${p.color}`, '--tx': p.tx, '--ty': p.ty, '--rot': p.rot, animationDelay: p.delay, left: p.left, top: '55%' }} />
+                    ))}
+                </div>
+            );
+        });
+        const useConfetti = () => {
+            const [n, setN] = useState(0);
+            const fire = useCallback(() => setN(x => x + 1), []);
+            useEffect(() => { if (!n) return; const t = setTimeout(() => setN(0), 2200); return () => clearTimeout(t); }, [n]);
+            return [n ? <Confetti key={n} /> : null, fire];
+        };
+
+        const BigBtn = ({ onClick, children, kind = 'hot', className = '', disabled = false, title, small = false }) => {
+            const k = {
+                hot: 'bg-gradient-to-r from-[#ff2e93] to-[#ff9a00] border-[#b4235f] text-white',
+                cool: 'bg-gradient-to-r from-[#00c2ff] to-[#7c3aed] border-[#4c1d95] text-white',
+                lime: 'bg-[#c6ff00] border-[#7a9c00] text-[#0a0322]',
+                ok: 'bg-gradient-to-r from-[#10b981] to-[#047857] border-[#065f46] text-white',
+                violet: 'bg-[#c4b5fd] border-[#7c3aed] text-[#2e1065]',
+                light: 'bg-white border-slate-300 text-slate-900'
+            }[kind] || 'bg-white border-slate-300 text-slate-900';
+            return <button onClick={onClick} disabled={disabled} title={title} className={`min-h-[44px] ${small ? 'px-3 text-xs sm:text-sm' : 'px-4 text-sm sm:text-base'} py-1.5 rounded-2xl font-black border-2 border-b-4 active:border-b-2 active:translate-y-0.5 transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-1.5 ${k} ${className}`}>{children}</button>;
+        };
+
+        const RobotSays = ({ text, step = 0, maxSteps = 1, highlight = false, className = '' }) => (
+            <div className={`flex items-end gap-3 ${className}`}>
+                <div className="shrink-0 pt-2 pl-1"><RobotAssistant step={step} maxSteps={maxSteps} isHighlighting={highlight} /></div>
+                <div key={text} className="relative flex-1 min-w-0 animate-slideInRight bg-white text-slate-900 rounded-2xl rounded-bl-sm px-3 sm:px-4 py-2 font-bold text-sm sm:text-base leading-snug border-[3px] border-[#00f0ff] shadow-[0_0_22px_rgba(0,240,255,0.45)] m-dark"><Tx text={text} /></div>
+            </div>
+        );
+
+        const Stat = ({ label, value, color = '#7c3aed', className = '' }) => (
+            <div className={`rounded-xl px-2.5 py-1 bg-white border-2 text-center leading-tight ${className}`} style={{ borderColor: color }}>
+                <div className="text-[10px] sm:text-xs font-black uppercase tracking-wider" style={{ color }}>{label}</div>
+                <div className="text-sm sm:text-base font-black text-slate-900 m-dark">{value}</div>
+            </div>
+        );
+        const SceneTitle = ({ children, color = '#5b21b6' }) => (
+            <div className="text-[11px] sm:text-xs font-black uppercase tracking-widest" style={{ color }}>{children}</div>
+        );
+
+        // =========================================================================
+        // 6. LOS 20 EJERCICIOS DE FÍSICA (5 POR CADA TEMA)
+        // =========================================================================
+        const R = String.raw;
+
+        const EXERCISES = [
+            // ---------------- BLOQUE 1: CAMPO ELÉCTRICO (1, 5, 9, 11 y 6 TD) ----------------
+            {
+                id: 1, block: 'Campo Eléctrico', orig: 'Campo Eléctrico · Ej. 1', emoji: '⚡', color: '#00c8ff', tag: 'Carga puntual', short: 'Campo en P a 18 m', kind: 'field1d',
+                p: { mode: 'single', Q: '+36×10⁻⁸ C', d: 18, E: 10 },
+                ans: { val: 10, unit: R`\text{N/C}`, key: 'B', display: R`10\text{ N/C}\ (\rightarrow)` },
+                opts: [{ k: 'A', tex: R`10\text{ N/C}\ (\leftarrow)` }, { k: 'B', tex: R`10\text{ N/C}\ (\rightarrow)` }, { k: 'C', tex: R`20\text{ N/C}\ (\leftarrow)` }, { k: 'D', tex: R`20\text{ N/C}\ (\rightarrow)` }, { k: 'E', tex: R`15\text{ N/C}\ (\rightarrow)` }],
+                stmt: 'Halle el módulo y dirección del campo eléctrico en el punto "P" debido a $Q = 36 \\times 10^{-8}\\text{ C}$ ubicada a $18\\text{ m}$ a la izquierda de P.',
+                preview: R`E = k_e\dfrac{|Q|}{d^2} = 10\text{ N/C}`,
+                steps: [
+                    { t: 'Datos y sentido del campo', tex: [R`Q = +36\times10^{-8}\text{ C},\quad d = 18\text{ m}`, R`Q > 0 \Rightarrow \vec{E} \text{ es saliente (hacia la derecha } \rightarrow\text{)}`], say: R`Como la carga $Q$ es **positiva**, las líneas de campo salen de ella: en el punto $P$ el vector apunta a la derecha ($\rightarrow$).` },
+                    { t: 'Fórmula de intensidad de campo', tex: [R`E = k_e\dfrac{|Q|}{d^2},\qquad k_e = 9 \times 10^9\ \dfrac{\text{N}\cdot\text{m}^2}{\text{C}^2}`], say: R`Aplicamos la ley de intensidad de campo eléctrico para una carga puntual.` },
+                    { t: 'Reemplazamos y operamos', tex: [R`E = \dfrac{(9 \times 10^9)(36 \times 10^{-8})}{18^2} = \dfrac{9 \cdot 36 \cdot 10^1}{324}`, R`E = \dfrac{3240}{324} = 10\text{ N/C}`], say: R`Observa la simplificación exacta: $9 \times 36 = 324$, que se cancela directo con $18^2 = 324$.` },
+                    { t: 'Respuesta · clave B', final: true, tex: [R`\vec{E} = 10\text{ N/C}\ (\rightarrow)`], say: R`¡Excelente! El campo eléctrico en $P$ es **$10\text{ N/C}$ hacia la derecha** (**clave B**). 🎉` }
+                ]
+            },
+            {
+                id: 2, block: 'Campo Eléctrico', orig: 'Campo Eléctrico · Ej. 5', emoji: '➕', color: '#00f0ff', tag: 'Superposición 1D', short: 'Dos cargas en línea', kind: 'field1d',
+                p: { mode: 'twoSame', q1: '+8×10⁻⁸ C', q2: '+4×10⁻⁸ C', d12: 1, d2P: 2, E1: 80, E2: 90, ER: 170 },
+                ans: { val: 170, unit: R`\text{N/C}`, key: 'B', display: R`170\text{ N/C}\ (\rightarrow)` },
+                opts: [{ k: 'A', tex: R`100\text{ N/C}` }, { k: 'B', tex: R`170\text{ N/C}` }, { k: 'C', tex: R`120\text{ N/C}` }, { k: 'D', tex: R`150\text{ N/C}` }, { k: 'E', tex: R`\text{N.A.}` }],
+                stmt: 'Halle el campo eléctrico resultante en el punto "P" debido a las cargas $q_1 = 8 \\times 10^{-8}\\text{ C}$ y $q_2 = 4 \\times 10^{-8}\\text{ C}$ alineadas a la izquierda de P ($d_{12} = 1\\text{ m}$, $d_{2P} = 2\\text{ m}$).',
+                preview: R`E_R = E_1 + E_2 = 170\text{ N/C}`,
+                steps: [
+                    { t: 'Distancias y direcciones en P', tex: [R`d_1 = 1 + 2 = 3\text{ m},\qquad d_2 = 2\text{ m}`, R`q_1 > 0 \Rightarrow \vec{E}_1 (\rightarrow),\qquad q_2 > 0 \Rightarrow \vec{E}_2 (\rightarrow)`], say: R`Ambas cargas son positivas y están a la izquierda de $P$; por eso los dos campos apuntan hacia la derecha.` },
+                    { t: 'Campo creado por q₁', tex: [R`E_1 = \dfrac{(9 \times 10^9)(8 \times 10^{-8})}{3^2} = \dfrac{9 \cdot 80}{9} = 80\text{ N/C}\ (\rightarrow)`], say: R`Se simplifica el $9$ con $3^2 = 9$ y queda $E_1 = 80\text{ N/C}$.` },
+                    { t: 'Campo creado por q₂', tex: [R`E_2 = \dfrac{(9 \times 10^9)(4 \times 10^{-8})}{2^2} = \dfrac{9 \cdot 40}{4} = 90\text{ N/C}\ (\rightarrow)`], say: R`Se simplifica el $4$ con $2^2 = 4$ y queda $E_2 = 90\text{ N/C}$.` },
+                    { t: 'Superposición · clave B', final: true, tex: [R`E_R = E_1 + E_2 = 80 + 90 = 170\text{ N/C}\ (\rightarrow)`], say: R`Como tienen el mismo sentido, los sumamos: **$170\text{ N/C}$** (**clave B**). 🎉` }
+                ]
+            },
+            {
+                id: 3, block: 'Campo Eléctrico', orig: 'Campo Eléctrico · Ej. 9', emoji: '📐', color: '#38bdf8', tag: 'Superposición 2D (90°)', short: 'Triángulo 37° y 53°', kind: 'fieldTri',
+                p: { q1: '+9×10⁻⁸ C', q2: '+16×10⁻⁸ C', d1: 3, d2: 4, hyp: 5, E1: 90, E2: 90 },
+                ans: { val: 127.28, unit: R`\text{N/C}`, key: 'E', display: R`90\sqrt{2}\text{ N/C}` },
+                opts: [{ k: 'A', tex: R`80\text{ N/C}` }, { k: 'B', tex: R`80\sqrt{2}\text{ N/C}` }, { k: 'C', tex: R`110\sqrt{2}\text{ N/C}` }, { k: 'D', tex: R`180\text{ N/C}` }, { k: 'E', tex: R`\text{N.A.}` }],
+                stmt: 'Halle el campo eléctrico resultante en el punto "P" debido a las cargas $q_1 = 9 \\times 10^{-8}\\text{ C}$ y $q_2 = 16 \\times 10^{-8}\\text{ C}$ en un triángulo rectángulo notable de $37^\\circ$ y $53^\\circ$ (hipotenusa $5\\text{ m}$).',
+                preview: R`E_R = \sqrt{E_1^2 + E_2^2} = 90\sqrt{2}`,
+                steps: [
+                    { t: 'Distancias por triángulo notable', tex: [R`\text{Triángulo } 37^\circ\text{–}53^\circ \text{ con hipotenusa } 5\text{ m}:`, R`d_1 = 3\text{ m}\ (\text{opuesto a } 37^\circ),\qquad d_2 = 4\text{ m}\ (\text{opuesto a } 53^\circ)`], say: R`En el triángulo notable de $37^\circ$ y $53^\circ$ con hipotenusa $5\text{ m}$, los catetos miden exactamente $3\text{ m}$ y $4\text{ m}$.` },
+                    { t: 'Campo E₁ (vertical hacia abajo)', tex: [R`E_1 = \dfrac{(9\times10^9)(9\times10^{-8})}{3^2} = \dfrac{810}{9} = 90\text{ N/C}\ (\downarrow)`], say: R`$q_1$ es positiva y está arriba de $P$, así que $\vec{E}_1$ sale hacia abajo ($\downarrow$).` },
+                    { t: 'Campo E₂ (horizontal a la izquierda)', tex: [R`E_2 = \dfrac{(9\times10^9)(16\times10^{-8})}{4^2} = \dfrac{1440}{16} = 90\text{ N/C}\ (\leftarrow)`], say: R`$q_2$ es positiva y está a la derecha de $P$, así que $\vec{E}_2$ sale hacia la izquierda ($\leftarrow$).` },
+                    { t: 'Resultante por Pitágoras · clave E', final: true, tex: [R`E_R = \sqrt{E_1^2 + E_2^2} = \sqrt{90^2 + 90^2} = 90\sqrt{2}\text{ N/C}`, R`\text{Clave: E (N.A.)}`], say: R`Dos vectores iguales de $90\text{ N/C}$ formando $90^\circ$ dan **$90\sqrt{2}\text{ N/C}$**, por eso la clave es **E (N.A.)**. 🎉` }
+                ]
+            },
+            {
+                id: 4, block: 'Campo Eléctrico', orig: 'Campo Eléctrico · Ej. 11', emoji: '🌈', color: '#818cf8', tag: 'Simetría circular (120°)', short: 'Arco de radio 3 m', kind: 'fieldArc',
+                p: { R: 3, q: '2×10⁻⁸ C', Ei: 20, ER: 40 },
+                ans: { val: 40, unit: R`\text{N/C}`, key: 'D', display: R`40\text{ N/C}\ (\downarrow)` },
+                opts: [{ k: 'A', tex: R`10\text{ N/C}` }, { k: 'B', tex: R`20\text{ N/C}` }, { k: 'C', tex: R`30\text{ N/C}` }, { k: 'D', tex: R`40\text{ N/C}` }, { k: 'E', tex: R`\text{N.A.}` }],
+                stmt: 'Halle el campo eléctrico resultante en el centro "P" de un arco de radio $R = 3\\text{ m}$ con tres cargas iguales $q_1 = q_2 = q_3 = 2 \\times 10^{-8}\\text{ C}$ separadas $60^\\circ$ y $60^\\circ$.',
+                preview: R`E_{12} = 20 \Rightarrow E_R = 20 + 20 = 40`,
+                steps: [
+                    { t: 'Módulo de cada campo individual', tex: [R`E_1 = E_2 = E_3 = \dfrac{(9\times10^9)(2\times10^{-8})}{3^2} = \dfrac{180}{9} = 20\text{ N/C}`], say: R`Como las tres cargas y sus distancias ($R = 3\text{ m}$) son iguales, cada una produce exactamente **$20\text{ N/C}$**.` },
+                    { t: 'Resultante de E₁ y E₂ (ángulo 120°)', tex: [R`\angle(\vec{E}_1,\ \vec{E}_2) = 60^\circ + 60^\circ = 120^\circ`, R`E_1 = E_2 = 20 \Rightarrow E_{12} = 20\text{ N/C}\ (\downarrow)`], say: R`¡Propiedad clave! Dos vectores iguales que forman **$120^\circ$** tienen una resultante del **mismo módulo** por la bisectriz.` },
+                    { t: 'Sumamos con E₃', tex: [R`\vec{E}_{12}\ (\downarrow) \text{ y } \vec{E}_3\ (\downarrow) \text{ tienen igual dirección}`], say: R`Ahora $\vec{E}_{12}$ y $\vec{E}_3$ apuntan ambos verticalmente hacia abajo.` },
+                    { t: 'Respuesta · clave D', final: true, tex: [R`E_R = E_{12} + E_3 = 20 + 20 = 40\text{ N/C}\ (\downarrow)`], say: R`¡Brillante! El campo eléctrico resultante en $P$ es **$40\text{ N/C}$** (**clave D**). 🎉` }
+                ]
+            },
+            {
+                id: 5, block: 'Campo Eléctrico', orig: 'Campo Eléctrico · TD Ej. 6', emoji: '⚖️', color: '#2dd4bf', tag: 'Punto de campo nulo', short: 'Campo nulo en M', kind: 'field1d',
+                p: { mode: 'nullField', x: 10, d2: 5 },
+                ans: { val: 10, unit: R`\text{m}`, key: 'D', display: R`x = 10\text{ m}` },
+                opts: [{ k: 'A', tex: R`5\text{ m}` }, { k: 'B', tex: R`7\text{ m}` }, { k: 'C', tex: R`9\text{ m}` }, { k: 'D', tex: R`10\text{ m}` }, { k: 'E', tex: R`\text{N.A.}` }],
+                stmt: 'Determinar la distancia "$x$" entre $Q_1$ y $Q_2$ para que la intensidad de campo eléctrico en el punto "M" (situado a $5\\text{ m}$ a la derecha de $Q_2$) sea nula, sabiendo que $Q_1 = -9Q_2$.',
+                preview: R`E_1 = E_2 \Rightarrow \dfrac{9}{(x+5)^2} = \dfrac{1}{5^2}`,
+                steps: [
+                    { t: 'Condición de campo nulo en M', tex: [R`E_M = 0 \Rightarrow E_1 = E_2`, R`d_1 = x + 5,\qquad d_2 = 5\text{ m},\qquad |Q_1| = 9|Q_2|`], say: R`Como $Q_1$ y $Q_2$ tienen signos opuestos, sus campos en $M$ se oponen; para anularse deben tener igual módulo.` },
+                    { t: 'Igualamos las intensidades', tex: [R`\dfrac{k_e |Q_1|}{(x + 5)^2} = \dfrac{k_e |Q_2|}{5^2}`, R`\dfrac{9|Q_2|}{(x + 5)^2} = \dfrac{|Q_2|}{25}`], say: R`Cancelamos $k_e$ y $|Q_2|$ en ambos miembros de la ecuación.` },
+                    { t: 'Extraemos raíz cuadrada', tex: [R`\sqrt{\dfrac{9}{(x + 5)^2}} = \sqrt{\dfrac{1}{25}} \Rightarrow \dfrac{3}{x + 5} = \dfrac{1}{5}`, R`x + 5 = 15`], say: R`Al sacar raíz cuadrada a ambos lados evitamos desarrollar una ecuación cuadrática.` },
+                    { t: 'Respuesta · clave D', final: true, tex: [R`x = 15 - 5 = 10\text{ m}`], say: R`¡Perfecto! La distancia buscada es **$x = 10\text{ m}$** (**clave D**). 🎉` }
+                ]
+            },
+
+            // ---------------- BLOQUE 2: HIDROSTÁTICA (1, 5, 6, 9 y 16) ----------------
+            {
+                id: 6, block: 'Hidrostática', orig: 'Hidrostática · Ej. 1', emoji: '🌊', color: '#22e07a', tag: 'Principio de Arquímedes', short: 'Esfera flotando a la mitad', kind: 'float',
+                p: { shape: 'sphere', W: 30000, frac: 0.5, rhoL: 1000, V: 6, label: 'Vs = V/2' },
+                ans: { val: 6, unit: R`\text{m}^3`, key: 'E', display: R`V = 6\text{ m}^3` },
+                opts: [{ k: 'A', tex: R`7\text{ m}^3` }, { k: 'B', tex: R`5\text{ m}^3` }, { k: 'C', tex: R`4\text{ m}^3` }, { k: 'D', tex: R`10\text{ m}^3` }, { k: 'E', tex: R`6\text{ m}^3` }],
+                stmt: 'Una esfera de peso $30\\text{ kN}$ se encuentra flotando en agua sumergida hasta la mitad. Determina el volumen de la esfera ($g = 10\\text{ m/s}^2$, $\\rho_{\\text{agua}} = 1000\\text{ kg/m}^3$).',
+                preview: R`E = W \Rightarrow \rho_L g \dfrac{V}{2} = 30\,000`,
+                steps: [
+                    { t: 'Equilibrio de flotación', tex: [R`W = 30\text{ kN} = 30\,000\text{ N},\qquad V_s = \dfrac{V}{2}`, R`\text{Por equilibrio: } E = W`], say: R`Como la esfera flota en reposo, el **empuje hidrostático ($E$)** hacia arriba equilibra exactamente al **peso ($W$)**.` },
+                    { t: 'Aplicamos Arquímedes', tex: [R`\rho_{\text{agua}} \cdot g \cdot V_s = W`, R`1000 \cdot 10 \cdot \dfrac{V}{2} = 30\,000`], say: R`Sustituimos $\rho_{\text{agua}} = 1000\text{ kg/m}^3$, $g = 10\text{ m/s}^2$ y $V_s = V/2$.` },
+                    { t: 'Despejamos el volumen V', tex: [R`5000\,V = 30\,000 \Rightarrow V = \dfrac{30\,000}{5000}`], say: R`Simplificamos los ceros y dividimos $30$ entre $5$.` },
+                    { t: 'Respuesta · clave E', final: true, tex: [R`V = 6\text{ m}^3`], say: R`¡Genial! El volumen total de la esfera es **$6\text{ m}^3$** (**clave E**). 🎉` }
+                ]
+            },
+            {
+                id: 7, block: 'Hidrostática', orig: 'Hidrostática · Ej. 5', emoji: '🏊', color: '#10b981', tag: 'Presión hidrostática', short: 'Fondo de piscina (5 m)', kind: 'pool',
+                p: { h: 5, rho: 1000, g: 9.8, P: 49000 },
+                ans: { val: 49000, unit: R`\text{N/m}^2`, key: 'D', display: R`49\,000\text{ N/m}^2` },
+                opts: [{ k: 'A', tex: R`14\,000\text{ N/m}^2` }, { k: 'B', tex: R`20\,000\text{ N/m}^2` }, { k: 'C', tex: R`3500\text{ N/m}^2` }, { k: 'D', tex: R`49\,000\text{ N/m}^2` }, { k: 'E', tex: R`55\,000\text{ N/m}^2` }],
+                stmt: 'Una piscina de $5\\text{ m}$ de profundidad se encuentra totalmente llena de agua. ¿Cuál es la presión, en el fondo, debida únicamente al peso del agua? ($g = 9{,}8\\text{ m/s}^2$).',
+                preview: R`P_H = \rho g h = 49\,000\text{ Pa}`,
+                steps: [
+                    { t: 'Datos del problema', tex: [R`\rho_{\text{agua}} = 1000\text{ kg/m}^3,\quad h = 5\text{ m},\quad g = 9{,}8\text{ m/s}^2`], say: R`La presión debida únicamente al líquido se llama **presión hidrostática ($P_H$)** y crece con la profundidad $h$.` },
+                    { t: 'Fórmula de presión hidrostática', tex: [R`P_H = \rho \cdot g \cdot h`], say: R`Multiplicamos densidad del líquido por gravedad y por profundidad.` },
+                    { t: 'Reemplazamos valores', tex: [R`P_H = 1000 \cdot 9{,}8 \cdot 5 = 9800 \cdot 5`], say: R`$1000 \times 9{,}8 = 9800$; al multiplicar por $5$ obtenemos $49\,000$.` },
+                    { t: 'Respuesta · clave D', final: true, tex: [R`P_H = 49\,000\text{ N/m}^2 = 49\,000\text{ Pa}`], say: R`¡Correcto! La presión en el fondo es **$49\,000\text{ N/m}^2$** (**clave D**). 🎉` }
+                ]
+            },
+            {
+                id: 8, block: 'Hidrostática', orig: 'Hidrostática · Ej. 6', emoji: '🫧', color: '#34d399', tag: 'Dinámica + Arquímedes', short: 'Esferilla subiendo 30 m', kind: 'rise',
+                p: { rhoC: 400, rhoL: 1000, h: 30, a: 15, t: 2 },
+                ans: { val: 2, unit: R`\text{s}`, key: 'A', display: R`t = 2\text{ s}` },
+                opts: [{ k: 'A', tex: R`2\text{ s}` }, { k: 'B', tex: R`3\text{ s}` }, { k: 'C', tex: R`5\text{ s}` }, { k: 'D', tex: R`4\text{ s}` }, { k: 'E', tex: R`8\text{ s}` }],
+                stmt: 'Calcula el tiempo que tarda una esferilla ($\\rho_c = 400\\text{ kg/m}^3$) para llegar a la superficie del agua, si fue soltada en el fondo de un lago de $30\\text{ m}$ de profundidad ($g = 10\\text{ m/s}^2$).',
+                preview: R`a = \left(\dfrac{\rho_L}{\rho_c} - 1\right)g \Rightarrow t = 2\text{ s}`,
+                steps: [
+                    { t: 'Segunda Ley de Newton en el agua', tex: [R`E - m g = m a`, R`\rho_L g V - \rho_c g V = \rho_c V a`], say: R`Como $\rho_c < \rho_{\text{agua}}$, el empuje supera al peso y la esferilla acelera hacia arriba.` },
+                    { t: 'Hallamos la aceleración a', tex: [R`a = \left(\dfrac{\rho_L - \rho_c}{\rho_c}\right)g = \left(\dfrac{1000 - 400}{400}\right)10`, R`a = \dfrac{600}{400} \cdot 10 = 15\text{ m/s}^2`], say: R`El volumen $V$ se cancela y obtenemos una aceleración constante de **$15\text{ m/s}^2$**.` },
+                    { t: 'Cinemática (MRUV desde el reposo)', tex: [R`h = v_0 t + \dfrac{1}{2} a t^2 \qquad (v_0 = 0)`, R`30 = \dfrac{1}{2}(15) t^2 \Rightarrow 60 = 15 t^2 \Rightarrow t^2 = 4`], say: R`Al soltarse desde el fondo, $v_0 = 0$. Despejamos $t^2 = 4$.` },
+                    { t: 'Respuesta · clave A', final: true, tex: [R`t = \sqrt{4} = 2\text{ s}`], say: R`¡Excelente! La esferilla llega a la superficie en **$2\text{ s}$** (**clave A**). 🎉` }
+                ]
+            },
+            {
+                id: 9, block: 'Hidrostática', orig: 'Hidrostática · Ej. 9', emoji: '🛢️', color: '#a3e635', tag: 'Flotación parcial', short: 'Cilindro sumergido al 70%', kind: 'float',
+                p: { shape: 'cyl', rhoL: 990, frac: 0.7, rhoC: 693, label: 'Vs = 70% V' },
+                ans: { val: 693, unit: R`\text{kg/m}^3`, key: 'C', display: R`\rho_c = 693\text{ kg/m}^3` },
+                opts: [{ k: 'A', tex: R`690\text{ kg/m}^3` }, { k: 'B', tex: R`691\text{ kg/m}^3` }, { k: 'C', tex: R`693\text{ kg/m}^3` }, { k: 'D', tex: R`95\text{ kg/m}^3` }, { k: 'E', tex: R`\text{N.A.}` }],
+                stmt: 'Un cuerpo cilíndrico compacto y homogéneo flota sumergido parcialmente en un líquido ($\\rho_L = 990\\text{ kg/m}^3$). Si el volumen sumergido es el $70\\%$ de su volumen total, calcula la densidad del cilindro.',
+                preview: R`\rho_c = \rho_L \cdot 70\% = 693`,
+                steps: [
+                    { t: 'Equilibrio de flotación', tex: [R`E = W \Rightarrow \rho_L g V_s = \rho_c g V_t`, R`\rho_c = \rho_L \cdot \dfrac{V_s}{V_t}`], say: R`¡Relación directa de flotación! La fracción sumergida siempre es igual al cociente de densidades $\rho_c / \rho_L$.` },
+                    { t: 'Reemplazamos el porcentaje sumergido', tex: [R`\dfrac{V_s}{V_t} = 70\% = \dfrac{70}{100} = 0{,}7`, R`\rho_c = 990 \cdot \dfrac{70}{100}`], say: R`Simplificamos dos ceros: $990 \times 70 / 100 = 99 \times 7$.` },
+                    { t: 'Multiplicamos', tex: [R`\rho_c = 99 \times 7 = 693`], say: R`$99 \times 7 = (100 - 1)\times 7 = 700 - 7 = 693$.` },
+                    { t: 'Respuesta · clave C', final: true, tex: [R`\rho_c = 693\text{ kg/m}^3`], say: R`¡Muy bien! La densidad del cilindro es **$693\text{ kg/m}^3$** (**clave C**). 🎉` }
+                ]
+            },
+            {
+                id: 10, block: 'Hidrostática', orig: 'Hidrostática · Ej. 16', emoji: '🔨', color: '#c6ff00', tag: 'Presión en sólidos', short: 'Estaca en el suelo', kind: 'stake',
+                p: { F: 1200, A: '3×10⁻⁴ m²', P: '4×10⁶ Pa' },
+                ans: { val: 4000000, unit: R`\text{Pa}`, key: 'B', display: R`4 \times 10^6\text{ Pa}` },
+                opts: [{ k: 'A', tex: R`4\times10^5\text{ Pa}` }, { k: 'B', tex: R`4\times10^6\text{ Pa}` }, { k: 'C', tex: R`6\times10^5\text{ Pa}` }, { k: 'D', tex: R`4{,}5\times10^5\text{ Pa}` }, { k: 'E', tex: R`5\times10^4\text{ Pa}` }],
+                stmt: 'La punta de una estaca que se clava en el suelo tiene una superficie de $3 \\times 10^{-4}\\text{ m}^2$. Calcula la presión ejercida sobre ella al aplicar sobre su cabeza una fuerza de $1200\\text{ N}$.',
+                preview: R`P = \dfrac{F}{A} = 4 \times 10^6\text{ Pa}`,
+                steps: [
+                    { t: 'Fórmula de presión', tex: [R`P = \dfrac{F}{A}`, R`F = 1200\text{ N},\qquad A = 3 \times 10^{-4}\text{ m}^2`], say: R`A menor área de contacto en la punta, mayor es la presión ejercida sobre el suelo.` },
+                    { t: 'Reemplazamos en el S.I.', tex: [R`P = \dfrac{1200}{3 \times 10^{-4}} = \dfrac{1200}{3} \cdot 10^4`], say: R`El exponente $10^{-4}$ del denominador sube al numerador como $10^{+4}$.` },
+                    { t: 'Notación científica', tex: [R`P = 400 \times 10^4 = 4 \times 10^2 \times 10^4 = 4 \times 10^6`], say: R`Sumamos los exponentes: $2 + 4 = 6$.` },
+                    { t: 'Respuesta · clave B', final: true, tex: [R`P = 4 \times 10^6\text{ Pa}`], say: R`¡Exacto! La estaca ejerce **$4 \times 10^6\text{ Pa}$** (**clave B**). 🎉` }
+                ]
+            },
+
+            // ---------------- BLOQUE 3: CALORIMETRÍA (1, 6, 14, 19 y 21) ----------------
+            {
+                id: 11, block: 'Calorimetría', orig: 'Calorimetría · Ej. 1', emoji: '🔥', color: '#ffb800', tag: 'Calor sensible', short: 'Temperatura inicial', kind: 'heatBlock',
+                p: { m: 10, ce: 0.5, Q: 150, Tf: 40, T0: 10 },
+                ans: { val: 10, unit: R`^\circ\text{C}`, key: 'A', display: R`T_0 = 10^\circ\text{C}` },
+                opts: [{ k: 'A', tex: R`10^\circ\text{C}` }, { k: 'B', tex: R`20^\circ\text{C}` }, { k: 'C', tex: R`30^\circ\text{C}` }, { k: 'D', tex: R`35^\circ\text{C}` }, { k: 'E', tex: R`\text{N.A.}` }],
+                stmt: 'A cierto bloque de metal con $C_e = 0{,}5\\text{ cal/g}^\\circ\\text{C}$ se le entregó $150\\text{ calorías}$ y terminó a $40^\\circ\\text{C}$. ¿A qué temperatura se encontraba inicialmente si el bloque tiene $10\\text{ g}$ de masa?',
+                preview: R`Q = m\,C_e\,\Delta T \Rightarrow T_0 = 10^\circ\text{C}`,
+                steps: [
+                    { t: 'Fórmula del calor sensible', tex: [R`Q = m \cdot C_e \cdot \Delta T`, R`Q = 150\text{ cal},\quad m = 10\text{ g},\quad C_e = 0{,}5,\quad T_f = 40^\circ\text{C}`], say: R`Recordamos la clásica fórmula **"Ce-Ma-Ta"**: $Q = m \cdot C_e \cdot (T_f - T_0)$.` },
+                    { t: 'Reemplazamos los datos', tex: [R`150 = 10 \cdot (0{,}5) \cdot (40 - T_0)`, R`150 = 5 \cdot (40 - T_0)`], say: R`Multiplicamos $10 \times 0{,}5 = 5$.` },
+                    { t: 'Despejamos la temperatura inicial', tex: [R`\dfrac{150}{5} = 40 - T_0 \Rightarrow 30 = 40 - T_0`], say: R`El bloque subió su temperatura en $\Delta T = 30^\circ\text{C}$ hasta llegar a $40^\circ\text{C}$.` },
+                    { t: 'Respuesta · clave A', final: true, tex: [R`T_0 = 40 - 30 = 10^\circ\text{C}`], say: R`¡Muy bien! El bloque empezó a **$10^\circ\text{C}$** (**clave A**). 🎉` }
+                ]
+            },
+            {
+                id: 12, block: 'Calorimetría', orig: 'Calorimetría · Ej. 6', emoji: '🌡️', color: '#ff9a00', tag: 'Equilibrio térmico', short: 'Mezcla de agua', kind: 'thermalMix',
+                p: { nameA: 'Agua fría', mA: '100 g', ceA: '1', TA: 10, nameB: 'Agua caliente', mB: '300 g', ceB: '1', TB: 90, Te: 70, unknown: 'Te' },
+                ans: { val: 70, unit: R`^\circ\text{C}`, key: 'C', display: R`T_e = 70^\circ\text{C}` },
+                opts: [{ k: 'A', tex: R`50^\circ\text{C}` }, { k: 'B', tex: R`60^\circ\text{C}` }, { k: 'C', tex: R`70^\circ\text{C}` }, { k: 'D', tex: R`80^\circ\text{C}` }, { k: 'E', tex: R`90^\circ\text{C}` }],
+                stmt: 'Se mezclan $100\\text{ g}$ de agua a $10^\\circ\\text{C}$ con $300\\text{ g}$ de agua a $90^\\circ\\text{C}$. ¿A qué temperatura terminará la mezcla?',
+                preview: R`\Sigma Q_G = \Sigma Q_P \Rightarrow T_e = 70^\circ\text{C}`,
+                steps: [
+                    { t: 'Ley de conservación de la energía', tex: [R`Q_{\text{ganado}} = Q_{\text{perdido}}`, R`m_1 C_e (T_e - 10) = m_2 C_e (90 - T_e)`], say: R`El agua fría gana el mismo calor que pierde el agua caliente. Como ambas son agua, $C_e = 1$ se cancela.` },
+                    { t: 'Simplificamos las masas', tex: [R`100(T_e - 10) = 300(90 - T_e)`, R`T_e - 10 = 3(90 - T_e)`], say: R`Dividimos ambos lados entre $100$ para trabajar con números pequeños.` },
+                    { t: 'Resolvemos la ecuación', tex: [R`T_e - 10 = 270 - 3T_e`, R`4T_e = 280`], say: R`Agrupamos los términos con $T_e$ a la izquierda y los números a la derecha.` },
+                    { t: 'Respuesta · clave C', final: true, tex: [R`T_e = \dfrac{280}{4} = 70^\circ\text{C}`], say: R`¡Exacto! Como hay más agua caliente, el equilibrio queda cerca de $90^\circ\text{C}$: **$70^\circ\text{C}$** (**clave C**). 🎉` }
+                ]
+            },
+            {
+                id: 13, block: 'Calorimetría', orig: 'Calorimetría · Ej. 14', emoji: '🧪', color: '#ff6b4a', tag: 'Calor específico', short: 'Hallar Ce de sustancia', kind: 'thermalMix',
+                p: { nameA: 'Agua', mA: '80 g', ceA: '1', TA: 10, nameB: 'Sustancia X', mB: '15 g', ceB: '?', TB: 80, Te: 40, unknown: 'Ce', ceVal: 4 },
+                ans: { val: 4, unit: R`\text{cal/g}^\circ\text{C}`, key: 'C', display: R`C_e = 4\text{ cal/g}^\circ\text{C}` },
+                opts: [{ k: 'A', tex: R`2` }, { k: 'B', tex: R`3` }, { k: 'C', tex: R`4` }, { k: 'D', tex: R`5` }, { k: 'E', tex: R`\text{N.A.}` }],
+                stmt: 'Se mezcla $80\\text{ g}$ de agua a $10^\\circ\\text{C}$ con $15\\text{ g}$ de cierta sustancia a $80^\\circ\\text{C}$, terminando la mezcla a una temperatura de $40^\\circ\\text{C}$. ¿Cuál es el calor específico de la sustancia?',
+                preview: R`80(1)(30) = 15\,C_e(40) \Rightarrow C_e = 4`,
+                steps: [
+                    { t: 'Planteamos el equilibrio térmico', tex: [R`Q_{\text{ganado (agua)}} = Q_{\text{perdido (sustancia)}}`, R`m_a C_{e,a}(T_e - T_a) = m_x C_{e,x}(T_x - T_e)`], say: R`El agua sube de $10^\circ\text{C}$ a $40^\circ\text{C}$ ($\Delta T = 30^\circ\text{C}$), mientras la sustancia baja de $80^\circ\text{C}$ a $40^\circ\text{C}$ ($\Delta T = 40^\circ\text{C}$).` },
+                    { t: 'Reemplazamos los datos', tex: [R`80 \cdot (1) \cdot (40 - 10) = 15 \cdot C_e \cdot (80 - 40)`, R`80 \cdot 30 = 15 \cdot 40 \cdot C_e`], say: R`Multiplicamos en cada lado de la igualdad.` },
+                    { t: 'Despejamos Ce', tex: [R`2400 = 600\,C_e \Rightarrow C_e = \dfrac{2400}{600}`], say: R`Dividimos $2400$ entre $600$.` },
+                    { t: 'Respuesta · clave C', final: true, tex: [R`C_e = 4\text{ cal/g}^\circ\text{C}`], say: R`¡Genial! El calor específico de la sustancia es **$4\text{ cal/g}^\circ\text{C}$** (**clave C**). 🎉` }
+                ]
+            },
+            {
+                id: 14, block: 'Calorimetría', orig: 'Calorimetría · Ej. 19', emoji: '🔩', color: '#f97316', tag: 'Masa del metal', short: 'Metal en agua a 30 °C', kind: 'thermalMix',
+                p: { nameA: 'Agua', mA: '200 g', ceA: '1', TA: 30, nameB: 'Metal', mB: 'm = ?', ceB: '0,4', TB: 80, Te: 40, unknown: 'm', mVal: 125 },
+                ans: { val: 125, unit: R`\text{g}`, key: 'B', display: R`m = 125\text{ g}` },
+                opts: [{ k: 'A', tex: R`150\text{ g}` }, { k: 'B', tex: R`125\text{ g}` }, { k: 'C', tex: R`100\text{ g}` }, { k: 'D', tex: R`75\text{ g}` }, { k: 'E', tex: R`50\text{ g}` }],
+                stmt: 'Se coloca un trozo de metal a $80^\\circ\\text{C}$ ($C_e = 0{,}4$) sobre $200\\text{ g}$ de agua a $30^\\circ\\text{C}$; si al final la temperatura del agua es de $40^\\circ\\text{C}$, halla la masa del metal.',
+                preview: R`200(1)(10) = m(0{,}4)(40) \Rightarrow m = 125\text{ g}`,
+                steps: [
+                    { t: 'Igualdad de calores', tex: [R`Q_{\text{ganado (agua)}} = Q_{\text{perdido (metal)}}`, R`200 \cdot (1) \cdot (40 - 30) = m \cdot (0{,}4) \cdot (80 - 40)`], say: R`El agua gana calor para subir $10^\circ\text{C}$ y el metal pierde ese mismo calor al bajar $40^\circ\text{C}$.` },
+                    { t: 'Operamos ambos lados', tex: [R`200 \cdot 10 = m \cdot (0{,}4) \cdot 40`, R`2000 = 16\,m`], say: R`Observa que $0{,}4 \times 40 = 16$.` },
+                    { t: 'Despejamos la masa m', tex: [R`m = \dfrac{2000}{16} = \dfrac{500}{4}`], say: R`Simplificamos sacando cuarta arriba y abajo.` },
+                    { t: 'Respuesta · clave B', final: true, tex: [R`m = 125\text{ g}`], say: R`¡Súper! La masa del trozo de metal es **$125\text{ g}$** (**clave B**). 🎉` }
+                ]
+            },
+            {
+                id: 15, block: 'Calorimetría', orig: 'Calorimetría · Ej. 21', emoji: '💧', color: '#fb923c', tag: 'Mezcla en kilogramos', short: 'Mezcla de 40 kg y 10 kg', kind: 'thermalMix',
+                p: { nameA: 'Agua fría', mA: '10 kg', ceA: '1', TA: 20, nameB: 'Agua caliente', mB: '40 kg', ceB: '1', TB: 60, Te: 52, unknown: 'Te' },
+                ans: { val: 52, unit: R`^\circ\text{C}`, key: 'C', display: R`T_e = 52^\circ\text{C}` },
+                opts: [{ k: 'A', tex: R`50^\circ\text{C}` }, { k: 'B', tex: R`51^\circ\text{C}` }, { k: 'C', tex: R`52^\circ\text{C}` }, { k: 'D', tex: R`53^\circ\text{C}` }, { k: 'E', tex: R`54^\circ\text{C}` }],
+                stmt: 'A $40\\text{ kg}$ de agua que se encuentran a $60^\\circ\\text{C}$, se le agregan $10\\text{ kg}$ de agua a $20^\\circ\\text{C}$. ¿Cuál es la temperatura final de la mezcla, sin considerar pérdidas de calor?',
+                preview: R`10(T_e - 20) = 40(60 - T_e)`,
+                steps: [
+                    { t: 'Conservación del calor', tex: [R`Q_{\text{ganado}} = Q_{\text{perdido}}`, R`m_1 C_e (T_e - 20) = m_2 C_e (60 - T_e)`], say: R`Como ambas sustancias son agua y están en $\text{kg}$, podemos simplificar directamente $C_e$ y los kilogramos.` },
+                    { t: 'Reemplazamos las masas', tex: [R`10(T_e - 20) = 40(60 - T_e)`, R`T_e - 20 = 4(60 - T_e)`], say: R`Dividimos ambos miembros entre $10$: el agua caliente tiene $4$ veces más masa.` },
+                    { t: 'Resolvemos la ecuación', tex: [R`T_e - 20 = 240 - 4T_e`, R`5T_e = 260`], say: R`Pasamos $-4T_e$ sumando a la izquierda y $-20$ sumando a la derecha.` },
+                    { t: 'Respuesta · clave C', final: true, tex: [R`T_e = \dfrac{260}{5} = 52^\circ\text{C}`], say: R`¡Exacto! La temperatura de equilibrio de la mezcla es **$52^\circ\text{C}$** (**clave C**). 🎉` }
+                ]
+            },
+
+            // ---------------- BLOQUE 4: ELECTROSTÁTICA (2, 6, 9, 23 y 24) ----------------
+            {
+                id: 16, block: 'Electrostática', orig: 'Electrostática · Ej. 2', emoji: '🧲', color: '#a855f7', tag: 'Ley de Coulomb', short: 'Atracción a 3 m', kind: 'coulomb',
+                p: { mode: 'pair', q1: '+4×10⁻⁶ C', q2: '−5×10⁻⁶ C', s1: 1, s2: -1, d: '3 m', F: '2×10⁻² N', attract: true },
+                ans: { val: 0.02, unit: R`\text{N}`, key: 'C', display: R`2 \times 10^{-2}\text{ N}` },
+                opts: [{ k: 'A', tex: R`1\text{ N}` }, { k: 'B', tex: R`10\text{ N}` }, { k: 'C', tex: R`2\times10^{-2}\text{ N}` }, { k: 'D', tex: R`20\text{ N}` }, { k: 'E', tex: R`0{,}2\text{ N}` }],
+                stmt: 'Dos cargas de $+4 \\times 10^{-6}\\text{ C}$ y $-5 \\times 10^{-6}\\text{ C}$ se separan una distancia de $3\\text{ m}$. ¿Con qué fuerza se atraen?',
+                preview: R`F_e = k\dfrac{|q_1 q_2|}{d^2} = 2\times10^{-2}\text{ N}`,
+                steps: [
+                    { t: 'Signos y Ley de Coulomb', tex: [R`q_1 = +4\times10^{-6}\text{ C},\quad q_2 = -5\times10^{-6}\text{ C},\quad d = 3\text{ m}`, R`\text{Signos opuestos} \Rightarrow \text{fuerza de atracción}`], say: R`Recuerda: en la fórmula de Coulomb **no se reemplazan los signos**; ellos solo indican que se atraen.` },
+                    { t: 'Reemplazamos en la fórmula', tex: [R`F_e = \dfrac{(9\times10^9)(4\times10^{-6})(5\times10^{-6})}{3^2}`], say: R`$3^2 = 9$, así que el $9$ del numerador y el $9$ del denominador se cancelan.` },
+                    { t: 'Operamos potencias de 10', tex: [R`F_e = 4 \cdot 5 \cdot 10^{9 - 6 - 6} = 20 \times 10^{-3}`], say: R`$20 \times 10^{-3}$ equivale a $2 \times 10^{-2}$ (o $0{,}02\text{ N}$).` },
+                    { t: 'Respuesta · clave C', final: true, tex: [R`F_e = 2 \times 10^{-2}\text{ N}`], say: R`¡Exacto! Se atraen con **$2 \times 10^{-2}\text{ N}$** (**clave C**). 🎉` }
+                ]
+            },
+            {
+                id: 17, block: 'Electrostática', orig: 'Electrostática · Ej. 6', emoji: '✨', color: '#c084fc', tag: 'Ley de Coulomb (cm → m)', short: 'Cargas en μC y cm', kind: 'coulomb',
+                p: { mode: 'pair', q1: '+5 μC', q2: '−4 μC', s1: 1, s2: -1, d: '3 cm', F: '200 N', attract: true },
+                ans: { val: 200, unit: R`\text{N}`, key: 'E', display: R`200\text{ N}` },
+                opts: [{ k: 'A', tex: R`2\text{ N}` }, { k: 'B', tex: R`12\text{ N}` }, { k: 'C', tex: R`20\text{ N}` }, { k: 'D', tex: R`120\text{ N}` }, { k: 'E', tex: R`200\text{ N}` }],
+                stmt: 'Se tienen dos cargas de $5\\ \\mu\\text{C}$ y $-4\\ \\mu\\text{C}$ separadas por una distancia de $3\\text{ cm}$. Calcula la fuerza de atracción entre ellas.',
+                preview: R`d = 3\times10^{-2}\text{ m} \Rightarrow F = 200\text{ N}`,
+                steps: [
+                    { t: 'Conversión al Sistema Internacional', tex: [R`1\ \mu\text{C} = 10^{-6}\text{ C}`, R`d = 3\text{ cm} = 3 \times 10^{-2}\text{ m}`], say: R`¡Cuidado con las unidades! Siempre pasamos la distancia de centímetros a **metros** antes de sustituir.` },
+                    { t: 'Aplicamos Ley de Coulomb', tex: [R`F_e = \dfrac{(9\times10^9)(5\times10^{-6})(4\times10^{-6})}{(3\times10^{-2})^2}`], say: R`Elevamos al cuadrado el denominador: $(3 \times 10^{-2})^2 = 9 \times 10^{-4}$.` },
+                    { t: 'Simplificamos', tex: [R`F_e = \dfrac{9 \cdot 20 \cdot 10^{-3}}{9 \times 10^{-4}} = 20 \times 10^{-3 - (-4)} = 20 \times 10^1`], say: R`Se van los $9$ y queda $10^{-3+4} = 10^1$.` },
+                    { t: 'Respuesta · clave E', final: true, tex: [R`F_e = 200\text{ N}`], say: R`¡Genial! La fuerza de atracción es **$200\text{ N}$** (**clave E**). 🎉` }
+                ]
+            },
+            {
+                id: 18, block: 'Electrostática', orig: 'Electrostática · Ej. 9', emoji: '⚡', color: '#ff3df2', tag: 'Superposición de fuerzas', short: 'Fuerza total sobre q₀', kind: 'coulomb',
+                p: { mode: 'triple', q1: '50 μC', q2: '40 μC', q0: '2 μC', d12: 3, d20: 2, F10: 360, F20: 1800, FR: 2160 },
+                ans: { val: 2160, unit: R`\text{N}`, key: 'D', display: R`2160\text{ N}\ (\rightarrow)` },
+                opts: [{ k: 'A', tex: R`1440\text{ N}` }, { k: 'B', tex: R`1800\text{ N}` }, { k: 'C', tex: R`360\text{ N}` }, { k: 'D', tex: R`2160\text{ N}` }, { k: 'E', tex: R`1840\text{ N}` }],
+                stmt: 'Determina la fuerza eléctrica total sobre la carga $q_0 = 2\\ \\mu\\text{C}$, si $q_1 = 50\\ \\mu\\text{C}$ y $q_2 = 40\\ \\mu\\text{C}$ están alineadas a su izquierda ($d_{12} = 3\\text{ cm}$, $d_{20} = 2\\text{ cm}$).',
+                preview: R`F_R = F_{10} + F_{20} = 2160\text{ N}`,
+                steps: [
+                    { t: 'Distancias a q₀ y direcciones', tex: [R`d_{10} = 5\text{ cm} = 5\times10^{-2}\text{ m},\quad d_{20} = 2\text{ cm} = 2\times10^{-2}\text{ m}`, R`\text{Todas positivas} \Rightarrow \vec{F}_{10} (\rightarrow) \text{ y } \vec{F}_{20} (\rightarrow)`], say: R`Tanto $q_1$ como $q_2$ son positivas y **repelen** a $q_0$ hacia la derecha.` },
+                    { t: 'Fuerza de q₁ sobre q₀', tex: [R`F_{10} = \dfrac{9\times10^9 (50\times10^{-6})(2\times10^{-6})}{(5\times10^{-2})^2} = \dfrac{9000}{25} = 360\text{ N}`], say: R`La carga más lejana ($q_1$) empuja a $q_0$ con $360\text{ N}$.` },
+                    { t: 'Fuerza de q₂ sobre q₀', tex: [R`F_{20} = \dfrac{9\times10^9 (40\times10^{-6})(2\times10^{-6})}{(2\times10^{-2})^2} = \dfrac{7200}{4} = 1800\text{ N}`], say: R`La carga más cercana ($q_2$) empuja a $q_0$ con $1800\text{ N}$.` },
+                    { t: 'Resultante total · clave D', final: true, tex: [R`F_R = F_{10} + F_{20} = 360 + 1800`, R`F_R = 2160\text{ N}\ (\rightarrow)`], say: R`Sumamos ambas fuerzas del mismo sentido: **$2160\text{ N}$** (**clave D**). 🎉`,
+                      note: R`En la tabla de claves impresa del documento figura la letra b ($1800\text{ N}$, que corresponde solo a $F_{20}$). Matemáticamente, al sumar $F_{10} = 360\text{ N}$ y $F_{20} = 1800\text{ N}$ en el mismo sentido, la respuesta exacta es **$2160\text{ N}$ (alternativa D)**.` }
+                ]
+            },
+            {
+                id: 19, block: 'Electrostática', orig: 'Electrostática · Ej. 23', emoji: '🔋', color: '#ec4899', tag: 'Potencial y trabajo eléctrico', short: 'Trabajo de 2 m a 1 m', kind: 'work',
+                p: { Q: '2×10⁻³ C', q: '4×10⁻⁶ C', dA: 2, dB: 1, VA: 9, VB: 18, W: 36 },
+                ans: { val: 36, unit: R`\text{J}`, key: 'C', display: R`W = 36\text{ J}` },
+                opts: [{ k: 'A', tex: R`12\text{ J}` }, { k: 'B', tex: R`24\text{ J}` }, { k: 'C', tex: R`36\text{ J}` }, { k: 'D', tex: R`48\text{ J}` }, { k: 'E', tex: R`60\text{ J}` }],
+                stmt: 'Calcula el trabajo realizado para trasladar una carga $q = 4 \\times 10^{-6}\\text{ C}$ desde un punto A situado a $2\\text{ m}$ de una carga $Q = 2 \\times 10^{-3}\\text{ C}$ hasta otro punto B situado a $1\\text{ m}$ de dicha carga.',
+                preview: R`W_{A\to B} = q(V_B - V_A) = 36\text{ J}`,
+                steps: [
+                    { t: 'Potencial en el punto inicial A (2 m)', tex: [R`V_A = \dfrac{k_e Q}{d_A} = \dfrac{(9\times10^9)(2\times10^{-3})}{2} = 9 \times 10^6\text{ V}`], say: R`Calculamos el potencial eléctrico a $2\text{ m}$ de $Q$: resulta $9\text{ MV}$.` },
+                    { t: 'Potencial en el punto final B (1 m)', tex: [R`V_B = \dfrac{k_e Q}{d_B} = \dfrac{(9\times10^9)(2\times10^{-3})}{1} = 18 \times 10^6\text{ V}`], say: R`Al acercarnos a la mitad de la distancia ($1\text{ m}$), el potencial se duplica: $18\text{ MV}$.` },
+                    { t: 'Trabajo del agente externo', tex: [R`W_{A \to B} = q\,(V_B - V_A)`, R`W = (4 \times 10^{-6})(18 \times 10^6 - 9 \times 10^6)`], say: R`Multiplicamos la carga trasladada $q$ por la diferencia de potencial $V_B - V_A$.` },
+                    { t: 'Respuesta · clave C', final: true, tex: [R`W = (4 \times 10^{-6})(9 \times 10^6) = 36\text{ J}`], say: R`¡Excelente! Los factores $10^{-6}$ y $10^6$ se cancelan y obtenemos **$36\text{ J}$** (**clave C**). 🎉` }
+                ]
+            },
+            {
+                id: 20, block: 'Electrostática', orig: 'Electrostática · Ej. 24', emoji: '🧭', color: '#f43f5e', tag: 'Relación entre V y E', short: 'Potencial 600 V y E = 200', kind: 'fieldPot',
+                p: { V: 600, E: 200, d: 3, Q: '0,2 μC' },
+                ans: { val: 0.2, unit: R`\mu\text{C}`, key: 'B', display: R`Q = 0{,}2\ \mu\text{C}` },
+                opts: [{ k: 'A', tex: R`20\ \mu\text{C}` }, { k: 'B', tex: R`0{,}2\ \mu\text{C}` }, { k: 'C', tex: R`2\ \mu\text{C}` }, { k: 'D', tex: R`0{,}4\ \mu\text{C}` }, { k: 'E', tex: R`10\ \mu\text{C}` }],
+                stmt: 'El potencial eléctrico a una cierta distancia de una carga puntual es de $600\\text{ V}$ y el campo eléctrico es de $200\\text{ N/C}$. Determina la magnitud de la carga.',
+                preview: R`V = E \cdot d \Rightarrow Q = 0{,}2\ \mu\text{C}`,
+                steps: [
+                    { t: 'Fórmulas de potencial y campo', tex: [R`V = \dfrac{k_e Q}{d} = 600\text{ V}`, R`E = \dfrac{k_e Q}{d^2} = 200\text{ N/C}`], say: R`Tenemos dos ecuaciones con dos incógnitas ($Q$ y $d$). ¡Mira qué fácil se relacionan dividiéndolas!` },
+                    { t: 'Hallamos la distancia d', tex: [R`\dfrac{V}{E} = \dfrac{k_e Q / d}{k_e Q / d^2} = d`, R`d = \dfrac{600}{200} = 3\text{ m}`], say: R`¡Truco de oro! Para una carga puntual siempre se cumple $V = E \cdot d$, así que $d = 3\text{ m}$.` },
+                    { t: 'Despejamos la carga Q', tex: [R`V = \dfrac{k_e Q}{d} \Rightarrow 600 = \dfrac{9 \times 10^9 \cdot Q}{3}`, R`600 = 3 \times 10^9 \cdot Q \Rightarrow Q = 200 \times 10^{-9}\text{ C}`], say: R`Simplificamos $9/3 = 3$ y despejamos $Q$ en Coulombs.` },
+                    { t: 'Conversión a μC · clave B', final: true, tex: [R`Q = 200 \times 10^{-9}\text{ C} = 0{,}2 \times 10^{-6}\text{ C}`, R`Q = 0{,}2\ \mu\text{C}`], say: R`¡Brillante! La magnitud de la carga puntual es **$0{,}2\ \mu\text{C}$** (**clave B**). 🎉` }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 7. MOTOR DE ESCENAS FÍSICAS INTERACTIVAS (ALTO CONTRASTE Y REACTIVAS)
+        // =========================================================================
+        const SceneWrap = ({ children, className = '' }) => <div className={`scene-h relative flex flex-col gap-2 sm:gap-2.5 min-h-0 ${className}`}>{children}</div>;
+        const Panel = ({ children, className = '' }) => <div className={`rounded-2xl bg-white border-2 border-slate-200 shadow-sm p-2 sm:p-2.5 ${className}`}>{children}</div>;
+        const BtnRow = ({ children, className = '' }) => <div className={`flex flex-wrap gap-2 items-center ${className}`}>{children}</div>;
+        const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+        const useAnim = (ms) => {
+            const [t, setT] = useState(null); const raf = useRef(null);
+            useEffect(() => () => cancelAnimationFrame(raf.current), []);
+            const play = useCallback(() => {
+                cancelAnimationFrame(raf.current); const t0 = performance.now();
+                const tick = (now) => { const k = Math.min(1, (now - t0) / ms); setT(k); if (k < 1) raf.current = requestAnimationFrame(tick); };
+                raf.current = requestAnimationFrame(tick);
+            }, [ms]);
+            const stop = useCallback(() => { cancelAnimationFrame(raf.current); setT(null); }, []);
+            return [t, play, stop];
+        };
+
+        const GeoBox = ({ w = 560, h = 320, children, label }) => (
+            <div className="viz-box relative" style={{ '--ar': `${w} / ${h}` }}>
+                <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" role="img" aria-label={label}>
+                    <defs>
+                        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                        <radialGradient id="gPos" cx="35%" cy="30%" r="70%"><stop offset="0%" stopColor="#ff7aa2" /><stop offset="100%" stopColor="#e11d48" /></radialGradient>
+                        <radialGradient id="gNeg" cx="35%" cy="30%" r="70%"><stop offset="0%" stopColor="#60a5fa" /><stop offset="100%" stopColor="#1d4ed8" /></radialGradient>
+                        <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7dd3fc" stopOpacity="0.88" /><stop offset="100%" stopColor="#0284c7" stopOpacity="0.95" /></linearGradient>
+                        <linearGradient id="gHot" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fb923c" /><stop offset="100%" stopColor="#dc2626" /></linearGradient>
+                        <linearGradient id="gCold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#38bdf8" /><stop offset="100%" stopColor="#1d4ed8" /></linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width={w - 4} height={h - 4} rx="22" fill="#fbf7ff" stroke="#ddd6fe" strokeWidth="3" />
+                    {children}
+                </svg>
+            </div>
+        );
+
+        // Etiqueta nítida de alto contraste: contorno oscuro si el texto es claro, blanco si es oscuro
+        const isLightHex = (c = '') => /^#?(fff|fef|e0f|f0f|cff|d1f|e2e|c6f)/i.test(c);
+        const Lbl = ({ x, y, children, color = '#0f172a', size = 18, anchor = 'middle', className = '' }) => (
+            <text x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fontSize={size} fill={color}
+                stroke={isLightHex(color) ? '#0f172a' : '#ffffff'} strokeWidth={size * 0.34} strokeLinejoin="round" className={className}>{children}</text>
+        );
+        // Cápsula sólida de máximo contraste para datos encima de agua, bloques o vectores
+        const PillLbl = ({ x, y, children, bg = '#ffffff', color = '#0f172a', border = '#94a3b8', size = 15, className = '' }) => {
+            const w = String(children).length * size * 0.57 + 22, h = size * 1.75;
+            return (
+                <g className={className}>
+                    <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill={bg} stroke={border} strokeWidth={2.5} filter="url(#soft)" />
+                    <text x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="middle" fontSize={size} fill={color} stroke="none">{children}</text>
+                </g>
+            );
+        };
+        const Badge = ({ x, y, children, color = '#047857', size = 19 }) => {
+            const w = String(children).length * size * 0.56 + 30, h = size * 1.85;
+            return (
+                <g className="animate-popIn" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                    <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill="#ffffff" stroke={color} strokeWidth={3.5} filter="url(#soft)" />
+                    <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="middle" fontSize={size} fill={color} stroke="none">{children}</text>
+                </g>
+            );
+        };
+        const Arrow = ({ x1, y1, x2, y2, color = '#be185d', w = 5.5, label, lx, ly, lcolor, dash }) => {
+            const ang = Math.atan2(y2 - y1, x2 - x1), head = 13;
+            const p1x = x2 - head * Math.cos(ang - 0.42), p1y = y2 - head * Math.sin(ang - 0.42);
+            const p2x = x2 - head * Math.cos(ang + 0.42), p2y = y2 - head * Math.sin(ang + 0.42);
+            return (
+                <g className="geo-in">
+                    <line x1={x1} y1={y1} x2={x2 - 4 * Math.cos(ang)} y2={y2 - 4 * Math.sin(ang)} stroke={color} strokeWidth={w} strokeLinecap="round" strokeDasharray={dash} />
+                    <polygon points={`${x2},${y2} ${p1x},${p1y} ${p2x},${p2y}`} fill={color} />
+                    {label && <Lbl x={lx ?? (x1 + x2) / 2} y={ly ?? (y1 + y2) / 2 - 20} color={lcolor || color} size={17}>{label}</Lbl>}
+                </g>
+            );
+        };
+        const Charge = ({ x, y, sign = 1, r = 24, name, sub }) => (
+            <g>
+                <circle cx={x} cy={y} r={r} fill={sign >= 0 ? 'url(#gPos)' : 'url(#gNeg)'} stroke="#0f172a" strokeWidth={2.5} filter="url(#soft)" />
+                <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="middle" fontSize={r * 1.15} fill="#ffffff" stroke="none">{sign >= 0 ? '+' : '−'}</text>
+                {name && <Lbl x={x} y={y - r - 18} color={sign >= 0 ? '#9f1239' : '#1e3a8a'} size={16}>{name}</Lbl>}
+                {sub && <Lbl x={x} y={y + r + 20} color="#1e293b" size={14}>{sub}</Lbl>}
+            </g>
+        );
+        const DimLine = ({ x1, x2, y, label, color = '#1e293b' }) => (
+            <g>
+                <line x1={x1} y1={y} x2={x2} y2={y} stroke={color} strokeWidth={2.5} strokeDasharray="5 4" />
+                <line x1={x1} y1={y - 7} x2={x1} y2={y + 7} stroke={color} strokeWidth={2.5} />
+                <line x1={x2} y1={y - 7} x2={x2} y2={y + 7} stroke={color} strokeWidth={2.5} />
+                {label && <PillLbl x={(x1 + x2) / 2} y={y + 22} color={color} border={color} size={14}>{label}</PillLbl>}
+            </g>
+        );
+
+        // ---------- Panel de Claves A–E y Reto numérico ----------
+        const Vote = ({ ex, say }) => {
+            const [picked, setPicked] = useState(null);
+            const choose = (k) => {
+                setPicked(k);
+                const ok = k === ex.ans.key;
+                sfx(ok ? 'success' : 'pop-reverse');
+                say(ok
+                    ? R`¡Correcto! La clave es **${ex.ans.key}**: $${ex.ans.display}$. 👏`
+                    : R`Seleccionaste **${k}**. Revisa las operaciones de la izquierda e inténtalo de nuevo. 💪`);
+            };
+            return (
+                <Panel className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="font-black text-[#5b21b6] text-xs sm:text-sm uppercase tracking-wider">🗳️ Alternativas del ejercicio</span>
+                        {picked && <span className={`font-black text-xs sm:text-sm ${picked === ex.ans.key ? 'text-emerald-700' : 'text-rose-600'}`}>{picked === ex.ans.key ? '✅ ¡Correcto!' : '❌ Sigue intentando'}</span>}
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+                        {ex.opts.map(o => {
+                            const isPicked = picked === o.k;
+                            const good = isPicked && o.k === ex.ans.key;
+                            const bad = isPicked && o.k !== ex.ans.key;
+                            return (
+                                <button key={o.k} onClick={() => choose(o.k)}
+                                    className={`min-h-[46px] rounded-xl border-2 border-b-4 px-2 py-1 font-black flex items-center justify-center gap-1.5 m-card transition-all active:translate-y-0.5 ${good ? 'bg-emerald-100 border-emerald-600 animate-finalGlowNeon' : bad ? 'bg-rose-100 border-rose-500 animate-shake' : 'bg-white border-[#c4b5fd] hover:border-[#ff2e93]'}`}>
+                                    <span className={`shrink-0 w-6 h-6 rounded-lg text-white text-xs flex items-center justify-center ${good ? 'bg-emerald-600' : bad ? 'bg-rose-600' : 'bg-[#7c3aed]'}`}>{o.k}</span>
+                                    <Tex tex={o.tex} />
+                                </button>
+                            );
+                        })}
+                    </div>
+                </Panel>
+            );
+        };
+
+        const Reto = ({ ex, say }) => {
+            const [v, setV] = useState(''); const [res, setRes] = useState(null);
+            const check = () => {
+                const n = parseFloat(v.replace(',', '.').replace(/\s/g, ''));
+                const tol = Math.max(0.05, Math.abs(ex.ans.val) * 0.02);
+                const ok = !isNaN(n) && Math.abs(n - ex.ans.val) <= tol;
+                setRes(ok); sfx(ok ? 'success' : 'pop-reverse');
+                say(ok ? R`¡Exacto! El valor numérico coincide con $${ex.ans.display}$. 👏` : R`Revisa las unidades y los exponentes de 10. ¡Vuelve a intentarlo! 💪`);
+            };
+            return (
+                <Panel className="flex flex-wrap items-center gap-2">
+                    <span className="font-black text-[#5b21b6] text-xs sm:text-sm uppercase tracking-wider">🎯 Reto numérico</span>
+                    <span className="flex items-center gap-1.5 m-scene">
+                        <input value={v} onChange={(e) => { setV(e.target.value); setRes(null); }} onKeyDown={(e) => { if (e.key === 'Enter' && v.trim()) check(); }} inputMode="decimal" aria-label="Valor numérico"
+                            placeholder="?" className="reto-input w-24 rounded-xl border-[3px] border-[#c4b5fd] focus:border-[#ff2e93] outline-none text-center font-black text-lg text-slate-900 bg-[#faf5ff]" />
+                        <Tex tex={ex.ans.unit} />
+                    </span>
+                    <BigBtn kind="lime" small onClick={check} disabled={!v.trim()}>✔ Comprobar</BigBtn>
+                    {res !== null && <span className={`font-black text-sm animate-popIn ${res ? 'text-emerald-700' : 'text-rose-600 animate-shake'}`}>{res ? '✅ ¡Correcto!' : '❌ Intenta otra vez'}</span>}
+                </Panel>
+            );
+        };
+
+        const PhysicsScene = ({ ex, step, say, title, w = 560, h = 320, render, anim, chips }) => {
+            const [panel, setPanel] = useState(null); // null | 'vote' | 'reto'
+            const [t, play, stop] = useAnim(anim ? (anim.ms || 1800) : 1000);
+            useEffect(() => { stop(); }, [step, ex.id]);
+            const fin = step >= ex.steps.length - 1;
+            const e = t === null ? null : ease(t);
+            return (
+                <SceneWrap>
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                        <SceneTitle>{title}</SceneTitle>
+                        <span className="text-[11px] sm:text-xs font-black text-slate-600">{fin ? '✨ Esquema completado' : `Reacción al paso ${step + 1} de ${ex.steps.length}`}</span>
+                    </div>
+                    <GeoBox w={w} h={h} label={`Esquema interactivo del ejercicio ${ex.id}`}>{render({ step, e, fin })}</GeoBox>
+                    <div className="flex flex-wrap gap-1.5 items-stretch">
+                        {chips.map((c, i) => <Stat key={i} label={c.l} color={c.c} className={c.on ? 'animate-popIn' : 'opacity-80'} value={c.on ? <span className="m-inline"><Tex tex={c.v} /></span> : '?'} />)}
+                        <div className="flex flex-wrap gap-1.5 items-center">
+                            {anim && <BigBtn kind="hot" small onClick={() => { sfx('swoosh'); play(); say(anim.say); }}>▶ {anim.label}</BigBtn>}
+                            {t !== null && <BigBtn kind="light" small onClick={() => { sfx('pop-reverse'); stop(); }}>↺ Volver</BigBtn>}
+                            <BigBtn kind={panel === 'vote' ? 'violet' : 'cool'} small onClick={() => { sfx('pop'); setPanel(p => p === 'vote' ? null : 'vote'); }}>🗳️ Claves A–E</BigBtn>
+                            <BigBtn kind={panel === 'reto' ? 'violet' : 'lime'} small onClick={() => { sfx('pop'); setPanel(p => p === 'reto' ? null : 'reto'); }}>🎯 Reto</BigBtn>
+                        </div>
+                    </div>
+                    {panel === 'vote' && <Vote ex={ex} say={say} />}
+                    {panel === 'reto' && <Reto ex={ex} say={say} />}
+                </SceneWrap>
+            );
+        };
+
+        // ---------- ESCENA 1: Campo Eléctrico 1D (Ej. 1, 2 y 5) ----------
+        const SceneField1D = ({ ex, step, say }) => {
+            const p = ex.p;
+            const render = ({ step, e, fin }) => {
+                const pulse = e === null ? 1 : 0.3 + 0.7 * e;
+                if (p.mode === 'single') {
+                    return (
+                        <g>
+                            {[0, 45, 90, 135, 180, 225, 270, 315].map(a => {
+                                const rad = a * Math.PI / 180, r1 = 30, r2 = 30 + (step >= 1 ? 42 : 28) * pulse;
+                                return <line key={a} x1={130 + r1 * Math.cos(rad)} y1={160 + r1 * Math.sin(rad)} x2={130 + r2 * Math.cos(rad)} y2={160 + r2 * Math.sin(rad)} stroke="#e11d48" strokeWidth={2.5} strokeDasharray="4 4" opacity={0.75} />;
+                            })}
+                            <line x1={130} y1={160} x2={420} y2={160} stroke="#475569" strokeWidth={2.5} strokeDasharray="6 6" />
+                            <Charge x={130} y={160} sign={1} name="Q = +36×10⁻⁸ C" />
+                            <circle cx={380} cy={160} r={8} fill="#0f172a" stroke="#fff" strokeWidth={2.5} />
+                            <Lbl x={380} y={134} size={18}>P</Lbl>
+                            <DimLine x1={130} x2={380} y={224} label="d = 18 m" />
+                            <Arrow x1={390} y1={160} x2={390 + (step >= 2 ? 120 : 88) * pulse} y2={160} color="#be185d" w={6} label={fin ? 'E = 10 N/C →' : 'E (saliente)'} ly={128} />
+                            {step === 1 && <PillLbl x={280} y={50} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={16}>E = k · |Q| / d²</PillLbl>}
+                            {step === 2 && <PillLbl x={280} y={50} bg="#fefce8" color="#854d0e" border="#ca8a04" size={16}>3240 ÷ 324 = 10 N/C</PillLbl>}
+                            {fin && <Badge x={280} y={50}>E = 10 N/C →</Badge>}
+                        </g>
+                    );
+                }
+                if (p.mode === 'twoSame') {
+                    return (
+                        <g>
+                            <line x1={70} y1={160} x2={495} y2={160} stroke="#64748b" strokeWidth={3} strokeDasharray="6 6" />
+                            <Charge x={95} y={160} sign={1} r={22} name="q₁ = +8×10⁻⁸" />
+                            <Charge x={210} y={160} sign={1} r={20} name="q₂ = +4×10⁻⁸" />
+                            <circle cx={355} cy={160} r={8} fill="#0f172a" stroke="#fff" strokeWidth={2.5} />
+                            <Lbl x={355} y={134} size={18}>P</Lbl>
+                            <DimLine x1={95} x2={210} y={216} label="1 m" />
+                            <DimLine x1={210} x2={355} y={216} label="2 m" />
+                            {step === 0 && <PillLbl x={280} y={50} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={16}>d₁ = 3 m · d₂ = 2 m</PillLbl>}
+                            {step >= 1 && <Arrow x1={364} y1={144} x2={364 + 80 * pulse} y2={144} color="#c2410c" w={5.5} label="E₁ = 80" ly={120} />}
+                            {step >= 2 && <Arrow x1={364} y1={176} x2={364 + 94 * pulse} y2={176} color="#6d28d9" w={5.5} label="E₂ = 90" ly={202} />}
+                            {fin && <Badge x={280} y={50}>ER = 80 + 90 = 170 N/C →</Badge>}
+                        </g>
+                    );
+                }
+                return (
+                    <g>
+                        <line x1={65} y1={165} x2={495} y2={165} stroke="#64748b" strokeWidth={3} strokeDasharray="6 6" />
+                        <Charge x={105} y={165} sign={-1} r={26} name="Q₁ = −9Q₂" />
+                        <Charge x={295} y={165} sign={1} r={19} name="Q₂ (+)" />
+                        <circle cx={420} cy={165} r={9} fill="#059669" stroke="#fff" strokeWidth={2.5} />
+                        <Lbl x={420} y={136} size={17} color="#065f46">M (E = 0)</Lbl>
+                        <DimLine x1={105} x2={295} y={222} label={fin ? 'x = 10 m' : 'x = ?'} color={fin ? '#047857' : '#9f1239'} />
+                        <DimLine x1={295} x2={420} y={222} label="5 m" />
+                        <Arrow x1={408} y1={165} x2={408 - 78 * pulse} y2={165} color="#1d4ed8" w={5.5} label="E₁ ←" ly={140} />
+                        <Arrow x1={432} y1={165} x2={432 + 78 * pulse} y2={165} color="#be185d" w={5.5} label="→ E₂" ly={140} />
+                        {step === 1 && <PillLbl x={280} y={50} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={16}>9 / (x + 5)² = 1 / 25</PillLbl>}
+                        {step === 2 && <PillLbl x={280} y={50} bg="#fefce8" color="#854d0e" border="#ca8a04" size={16}>3 / (x + 5) = 1 / 5</PillLbl>}
+                        {fin && <Badge x={280} y={50}>E₁ = E₂  ⇒  x = 10 m</Badge>}
+                    </g>
+                );
+            };
+            const chips = p.mode === 'single'
+                ? [{ l: 'Distancia', v: R`18\text{ m}`, c: '#0284c7', on: true }, { l: 'Campo E', v: R`10\text{ N/C}`, c: '#059669', on: step >= 2 }]
+                : p.mode === 'twoSame'
+                    ? [{ l: 'E₁', v: R`80\text{ N/C}`, c: '#c2410c', on: step >= 1 }, { l: 'E₂', v: R`90\text{ N/C}`, c: '#6d28d9', on: step >= 2 }, { l: 'Resultante', v: R`170\text{ N/C}`, c: '#059669', on: step >= 3 }]
+                    : [{ l: 'Condición', v: R`E_1 = E_2`, c: '#1d4ed8', on: true }, { l: 'Distancia x', v: R`10\text{ m}`, c: '#059669', on: step >= 3 }];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Campo Eléctrico en una dimensión" render={render} chips={chips}
+                anim={{ label: 'Pulsar campo', ms: 1400, say: R`Observa cómo los vectores de campo $\vec{E}$ salen de las cargas positivas y entran hacia las negativas.` }} />;
+        };
+
+        // ---------- ESCENA 2: Campo Eléctrico 2D Triángulo Notable (Ej. 3) ----------
+        const SceneFieldTri = ({ ex, step, say }) => {
+            const render = ({ step, e, fin }) => {
+                const k = e === null ? 1 : e;
+                const Px = 215, Py = 210, q1x = 215, q1y = 66, q2x = 407, q2y = 210;
+                return (
+                    <g>
+                        <polygon points={`${Px},${Py} ${q1x},${q1y} ${q2x},${q2y}`} fill="#ede9fe" fillOpacity={0.5} stroke="#6d28d9" strokeWidth={3} strokeDasharray="6 5" />
+                        <rect x={Px} y={Py - 16} width={16} height={16} fill="#fde047" stroke="#0f172a" strokeWidth={2} />
+                        <Lbl x={326} y={120} color="#5b21b6" size={16}>5 m</Lbl>
+                        <Lbl x={242} y={102} color="#1e3a8a" size={14}>53°</Lbl>
+                        <Lbl x={360} y={196} color="#1e3a8a" size={14}>37°</Lbl>
+                        {step >= 0 && <PillLbl x={174} y={138} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={14}>d₁ = 3 m</PillLbl>}
+                        {step >= 0 && <PillLbl x={312} y={232} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={14}>d₂ = 4 m</PillLbl>}
+                        <Charge x={q1x} y={q1y} sign={1} r={20} name="q₁ = +9×10⁻⁸ C" />
+                        <Charge x={q2x} y={q2y} sign={1} r={22} name="q₂ = +16×10⁻⁸ C" />
+                        <circle cx={Px} cy={Py} r={8} fill="#0f172a" stroke="#fff" strokeWidth={2.5} />
+                        <Lbl x={Px + 18} y={Py - 18} size={17}>P</Lbl>
+                        {step >= 1 && <Arrow x1={Px} y1={Py + 8} x2={Px} y2={Py + 8 + 78 * k} color="#c2410c" w={5.5} label="E₁ = 90 ↓" lx={Px + 54} ly={Py + 68} />}
+                        {step >= 2 && <Arrow x1={Px - 8} y1={Py} x2={Px - 8 - 88 * k} y2={Py} color="#1d4ed8" w={5.5} label="← E₂ = 90" lx={Px - 58} ly={Py - 24} />}
+                        {fin && (
+                            <g>
+                                <line x1={Px - 88 * k} y1={Py} x2={Px - 88 * k} y2={Py + 78 * k} stroke="#94a3b8" strokeWidth={2} strokeDasharray="4 4" />
+                                <line x1={Px} y1={Py + 78 * k} x2={Px - 88 * k} y2={Py + 78 * k} stroke="#94a3b8" strokeWidth={2} strokeDasharray="4 4" />
+                                <Arrow x1={Px} y1={Py} x2={Px - 88 * k} y2={Py + 78 * k} color="#047857" w={6.5} />
+                                <Badge x={430} y={54}>ER = 90√2 N/C</Badge>
+                            </g>
+                        )}
+                    </g>
+                );
+            };
+            const chips = [
+                { l: 'E₁ (↓)', v: R`90\text{ N/C}`, c: '#c2410c', on: step >= 1 },
+                { l: 'E₂ (←)', v: R`90\text{ N/C}`, c: '#1d4ed8', on: step >= 2 },
+                { l: 'Resultante', v: R`90\sqrt{2}\text{ N/C}`, c: '#059669', on: step >= 3 }
+            ];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Superposición 2D · Vectores perpendiculares" render={render} chips={chips}
+                anim={{ label: 'Componer vectores', ms: 1600, say: R`Al componer $\vec{E}_1 = 90\ (\downarrow)$ y $\vec{E}_2 = 90\ (\leftarrow)$ por el método del paralelogramo resulta $90\sqrt{2}\text{ N/C}$.` }} />;
+        };
+
+        // ---------- ESCENA 3: Campo en arco circular 60°–60° (Ej. 4) ----------
+        const SceneFieldArc = ({ ex, step, say }) => {
+            const render = ({ step, e, fin }) => {
+                const k = e === null ? 1 : e;
+                const cx = 280, cy = 192, rad = 132;
+                const q3 = [cx, cy - rad];
+                const q1 = [cx - rad * Math.sin(Math.PI / 3), cy - rad * Math.cos(Math.PI / 3)];
+                const q2 = [cx + rad * Math.sin(Math.PI / 3), cy - rad * Math.cos(Math.PI / 3)];
+                return (
+                    <g>
+                        <path d={`M ${cx - rad} ${cy} A ${rad} ${rad} 0 0 1 ${cx + rad} ${cy}`} fill="none" stroke="#64748b" strokeWidth={3} strokeDasharray="6 6" />
+                        <line x1={cx - rad} y1={cy} x2={cx + rad} y2={cy} stroke="#94a3b8" strokeWidth={2.5} strokeDasharray="5 5" />
+                        <line x1={cx} y1={cy} x2={q1[0]} y2={q1[1]} stroke="#64748b" strokeWidth={2.5} strokeDasharray="5 5" />
+                        <line x1={cx} y1={cy} x2={q2[0]} y2={q2[1]} stroke="#64748b" strokeWidth={2.5} strokeDasharray="5 5" />
+                        <line x1={cx} y1={cy} x2={q3[0]} y2={q3[1]} stroke="#64748b" strokeWidth={2.5} strokeDasharray="5 5" />
+                        <Lbl x={cx - 32} y={cy - 54} color="#5b21b6" size={15}>60°</Lbl>
+                        <Lbl x={cx + 32} y={cy - 54} color="#5b21b6" size={15}>60°</Lbl>
+                        <PillLbl x={cx + 96} y={cy - 18} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={14}>R = 3 m</PillLbl>
+                        <Charge x={q1[0]} y={q1[1]} sign={1} r={18} name="q₁ (+)" />
+                        <Charge x={q2[0]} y={q2[1]} sign={1} r={18} name="q₂ (+)" />
+                        <Charge x={q3[0]} y={q3[1]} sign={1} r={18} name="q₃ (+)" />
+                        <circle cx={cx} cy={cy} r={8} fill="#0f172a" stroke="#fff" strokeWidth={2.5} />
+                        <Lbl x={cx - 22} y={cy + 14} size={17}>P</Lbl>
+                        {step >= 0 && <Arrow x1={cx} y1={cy} x2={cx + 68 * k * Math.sin(Math.PI / 3)} y2={cy + 68 * k * Math.cos(Math.PI / 3)} color="#c2410c" w={4.5} label="E₁ = 20" lx={cx + 94} ly={cy + 40} />}
+                        {step >= 0 && <Arrow x1={cx} y1={cy} x2={cx - 68 * k * Math.sin(Math.PI / 3)} y2={cy + 68 * k * Math.cos(Math.PI / 3)} color="#1d4ed8" w={4.5} label="E₂ = 20" lx={cx - 94} ly={cy + 40} />}
+                        {step >= 1 && <Arrow x1={cx} y1={cy} x2={cx} y2={cy + 68 * k} color="#6d28d9" w={5} label="E₁₂ = 20" lx={cx + 58} ly={cy + 74} />}
+                        {fin && <Arrow x1={cx} y1={cy} x2={cx} y2={cy + 108 * k} color="#047857" w={6.5} />}
+                        {fin && <Badge x={450} y={50}>ER = 40 N/C ↓</Badge>}
+                    </g>
+                );
+            };
+            const chips = [
+                { l: 'Cada campo', v: R`20\text{ N/C}`, c: '#c2410c', on: step >= 0 },
+                { l: 'E₁₂ (120°)', v: R`20\text{ N/C}`, c: '#6d28d9', on: step >= 1 },
+                { l: 'Resultante', v: R`40\text{ N/C}`, c: '#059669', on: step >= 3 }
+            ];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Simetría en arco circular · Regla de 120°" render={render} chips={chips}
+                anim={{ label: 'Sumar simetría', ms: 1600, say: R`Los vectores $\vec{E}_1$ y $\vec{E}_2$ a $120^\circ$ producen $20\text{ N/C}$ hacia abajo, que se suma con $\vec{E}_3 = 20\text{ N/C}$.` }} />;
+        };
+
+        // ---------- ESCENA 4: Flotación (Ej. 6 y 9) ----------
+        const SceneFloat = ({ ex, step, say }) => {
+            const p = ex.p;
+            const render = ({ step, e, fin }) => {
+                const bob = e === null ? 0 : Math.sin(e * Math.PI * 3) * 16 * (1 - e);
+                const waterY = 162;
+                const cy = p.shape === 'sphere' ? waterY + bob : waterY - 22 + bob;
+                return (
+                    <g>
+                        <rect x={105} y={waterY} width={350} height={135} fill="url(#gWater)" />
+                        <path d={`M 105 ${waterY} Q 192 ${waterY - 8} 280 ${waterY} T 455 ${waterY}`} fill="none" stroke="#0369a1" strokeWidth={4} />
+                        <path d="M 105 72 L 105 297 L 455 297 L 455 72" fill="none" stroke="#1e293b" strokeWidth={5} strokeLinejoin="round" />
+                        {p.shape === 'sphere'
+                            ? <circle cx={280} cy={cy} r={54} fill="#fde047" stroke="#854d0e" strokeWidth={4} />
+                            : <rect x={235} y={waterY - 36 + bob} width={90} height={120} rx={10} fill="#d8b4fe" stroke="#581c87" strokeWidth={4} />}
+                        <PillLbl x={170} y={266} bg="#ffffff" color="#0f172a" border="#0284c7" size={14}>{`ρL = ${p.rhoL} kg/m³`}</PillLbl>
+                        <PillLbl x={390} y={266} bg="#fef9c3" color="#713f12" border="#ca8a04" size={14}>{p.label}</PillLbl>
+                        <Arrow x1={280} y1={waterY - 8 + bob} x2={280} y2={waterY + 78 + bob} color="#dc2626" w={6} label="W ↓" lx={324} ly={waterY + 52 + bob} />
+                        <Arrow x1={280} y1={waterY + 52 + bob} x2={280} y2={waterY - 66 + bob} color="#047857" w={6} label="E ↑" lx={234} ly={waterY - 36 + bob} />
+                        {step === 1 && <PillLbl x={280} y={42} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={15}>{p.shape === 'sphere' ? '1000 · 10 · (V/2) = 30 000' : 'ρc = 990 × 0,70'}</PillLbl>}
+                        {step === 2 && <PillLbl x={280} y={42} bg="#fefce8" color="#854d0e" border="#ca8a04" size={15}>{p.shape === 'sphere' ? '5000 V = 30 000' : 'ρc = 99 × 7 = 693'}</PillLbl>}
+                        {fin && <Badge x={280} y={42}>{p.shape === 'sphere' ? 'V = 6 m³' : 'ρc = 693 kg/m³'}</Badge>}
+                    </g>
+                );
+            };
+            const chips = p.shape === 'sphere'
+                ? [{ l: 'Peso W', v: R`30\,000\text{ N}`, c: '#dc2626', on: true }, { l: 'Sumergido', v: R`50\%`, c: '#0284c7', on: true }, { l: 'Volumen V', v: R`6\text{ m}^3`, c: '#059669', on: step >= 3 }]
+                : [{ l: 'Dens. líquido', v: R`990`, c: '#0284c7', on: true }, { l: 'Sumergido', v: R`70\%`, c: '#7c3aed', on: true }, { l: 'Dens. cilindro', v: R`693`, c: '#059669', on: step >= 3 }];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Equilibrio de flotación · Principio de Arquímedes" render={render} chips={chips}
+                anim={{ label: 'Probar flotación', ms: 1600, say: R`Al soltar el cuerpo, el empuje $E$ hacia arriba y el peso $W$ hacia abajo se igualan en el punto de equilibrio.` }} />;
+        };
+
+        // ---------- ESCENA 5: Piscina / Presión hidrostática (Ej. 7) ----------
+        const ScenePool = ({ ex, step, say }) => {
+            const render = ({ step, e, fin }) => {
+                const depth = e === null ? (step === 0 ? 0.35 : step === 1 ? 0.65 : 1) : e;
+                const probeY = 78 + depth * 190;
+                const pVal = Math.round(49000 * depth);
+                return (
+                    <g>
+                        <rect x={88} y={78} width={384} height={204} fill="url(#gWater)" rx={8} />
+                        <path d="M 88 78 L 88 282 L 472 282 L 472 78" fill="none" stroke="#0f172a" strokeWidth={6} />
+                        <line x1={56} y1={78} x2={56} y2={282} stroke="#0369a1" strokeWidth={3} strokeDasharray="5 4" />
+                        <PillLbl x={42} y={180} bg="#ffffff" color="#0369a1" border="#0369a1" size={14}>h = 5 m</PillLbl>
+                        <line x1={280} y1={46} x2={280} y2={probeY} stroke="#0f172a" strokeWidth={3.5} />
+                        <circle cx={280} cy={probeY} r={14} fill="#fde047" stroke="#854d0e" strokeWidth={3.5} />
+                        <PillLbl x={386} y={probeY} bg="#0f172a" color="#c6ff00" border="#00f0ff" size={15}>{`P = ${pVal.toLocaleString('es-PE')} Pa`}</PillLbl>
+                        <PillLbl x={182} y={110} bg="#ffffff" color="#0f172a" border="#0284c7" size={14}>ρ = 1000 kg/m³ · g = 9,8</PillLbl>
+                        {step === 1 && e === null && <PillLbl x={280} y={40} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={16}>PH = ρ · g · h</PillLbl>}
+                        {step === 2 && e === null && <PillLbl x={280} y={40} bg="#fefce8" color="#854d0e" border="#ca8a04" size={16}>1000 × 9,8 × 5 = 49 000</PillLbl>}
+                        {fin && e === null && <Badge x={280} y={40}>PH = 49 000 N/m²</Badge>}
+                    </g>
+                );
+            };
+            const chips = [
+                { l: 'Profundidad', v: R`5\text{ m}`, c: '#0284c7', on: true },
+                { l: 'Gravedad', v: R`9{,}8\text{ m/s}^2`, c: '#7c3aed', on: true },
+                { l: 'Presión PH', v: R`49\,000\text{ Pa}`, c: '#059669', on: step >= 3 }
+            ];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Sensor de presión hidrostática en piscina" render={render} chips={chips}
+                anim={{ label: 'Sumergir sensor', ms: 1800, say: R`Mientras el sensor desciende hasta $h = 5\text{ m}$, la presión crece linealmente hasta **$49\,000\text{ Pa}$**.` }} />;
+        };
+
+        // ---------- ESCENA 6: Ascenso de esferilla en lago (Ej. 8) ----------
+        const SceneRise = ({ ex, step, say }) => {
+            const render = ({ step, e, fin }) => {
+                const prog = e === null ? (step === 0 ? 0.08 : step === 1 ? 0.42 : step === 2 ? 0.78 : 1) : e * e;
+                const y = 262 - prog * 182;
+                const timeNow = (e === null ? Math.sqrt(prog) * 2 : e * 2).toFixed(2);
+                return (
+                    <g>
+                        <rect x={95} y={72} width={370} height={214} fill="url(#gWater)" rx={8} />
+                        <path d="M 95 72 Q 190 64 280 72 T 465 72" fill="none" stroke="#0369a1" strokeWidth={4} />
+                        <rect x={95} y={276} width={370} height={14} fill="#78350f" rx={4} />
+                        <line x1={62} y1={72} x2={62} y2={276} stroke="#0369a1" strokeWidth={3} strokeDasharray="5 4" />
+                        <PillLbl x={46} y={174} bg="#ffffff" color="#0369a1" border="#0369a1" size={14}>30 m</PillLbl>
+                        <circle cx={280} cy={y} r={18} fill="#fde047" stroke="#854d0e" strokeWidth={3.5} />
+                        <Arrow x1={280} y1={y - 18} x2={280} y2={y - 68} color="#047857" w={5.5} label="E ↑" lx={314} ly={y - 46} />
+                        <Arrow x1={280} y1={y + 18} x2={280} y2={y + 50} color="#dc2626" w={4.5} label="mg ↓" lx={318} ly={y + 38} />
+                        <PillLbl x={402} y={108} bg="#0f172a" color="#c6ff00" border="#00f0ff" size={16}>{`t = ${timeNow} s`}</PillLbl>
+                        {step >= 1 && <PillLbl x={172} y={108} bg="#ffffff" color="#581c87" border="#7c3aed" size={14}>a = 15 m/s²</PillLbl>}
+                        {fin && e === null && <Badge x={280} y={40}>a = 15 m/s²  ⇒  t = 2 s</Badge>}
+                    </g>
+                );
+            };
+            const chips = [
+                { l: 'Aceleración', v: R`15\text{ m/s}^2`, c: '#7c3aed', on: step >= 1 },
+                { l: 'Profundidad', v: R`30\text{ m}`, c: '#0284c7', on: true },
+                { l: 'Tiempo t', v: R`2\text{ s}`, c: '#059669', on: step >= 3 }
+            ];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Ascenso acelerado por empuje en un lago" render={render} chips={chips}
+                anim={{ label: 'Soltar esferilla', ms: 1800, say: R`Con $a = 15\text{ m/s}^2$ hacia arriba, la esferilla recorre los $30\text{ m}$ del lago en exactamente **$2\text{ s}$**.` }} />;
+        };
+
+        // ---------- ESCENA 7: Presión de estaca en el suelo (Ej. 10) ----------
+        const SceneStake = ({ ex, step, say }) => {
+            const render = ({ step, e, fin }) => {
+                const press = e === null ? (step === 0 ? 0 : step === 1 ? 10 : step === 2 ? 20 : 28) : e * 28;
+                return (
+                    <g>
+                        <rect x={45} y={220} width={470} height={80} fill="#d97706" fillOpacity={0.28} stroke="#92400e" strokeWidth={3} rx={10} />
+                        <PillLbl x={115} y={262} bg="#ffffff" color="#78350f" border="#92400e" size={14}>Suelo compacto</PillLbl>
+                        <g transform={`translate(0 ${press})`}>
+                            <polygon points="250,95 310,95 310,175 280,224 250,175" fill="#94a3b8" stroke="#0f172a" strokeWidth={4} strokeLinejoin="round" />
+                            <Arrow x1={280} y1={24} x2={280} y2={88} color="#dc2626" w={7} label="F = 1200 N" lx={356} ly={56} />
+                        </g>
+                        <PillLbl x={410} y={256} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={14}>A = 3×10⁻⁴ m²</PillLbl>
+                        {step === 1 && <PillLbl x={140} y={64} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={15}>P = 1200 / (3×10⁻⁴)</PillLbl>}
+                        {step === 2 && <PillLbl x={140} y={64} bg="#fefce8" color="#854d0e" border="#ca8a04" size={15}>P = 400 × 10⁴ Pa</PillLbl>}
+                        {fin && <Badge x={142} y={64}>P = 4 × 10⁶ Pa</Badge>}
+                    </g>
+                );
+            };
+            const chips = [
+                { l: 'Fuerza F', v: R`1200\text{ N}`, c: '#dc2626', on: true },
+                { l: 'Área punta', v: R`3\times10^{-4}\text{ m}^2`, c: '#0284c7', on: true },
+                { l: 'Presión P', v: R`4\times10^6\text{ Pa}`, c: '#059669', on: step >= 3 }
+            ];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Presión concentrada en la punta de una estaca" render={render} chips={chips}
+                anim={{ label: 'Golpear estaca', ms: 1200, say: R`Al concentrar $1200\text{ N}$ en un área diminuta de $3\times10^{-4}\text{ m}^2$, la presión alcanza **$4\times10^6\text{ Pa}$**!` }} />;
+        };
+
+        // ---------- ESCENA 8: Bloque calentado (Ej. 11) ----------
+        const SceneHeatBlock = ({ ex, step, say }) => {
+            const render = ({ step, e, fin }) => {
+                const k = e === null ? (step === 0 ? 0.25 : step === 1 ? 0.55 : step === 2 ? 0.85 : 1) : e;
+                const Tcur = Math.round(10 + 30 * k);
+                const barH = 28 + 112 * k;
+                return (
+                    <g>
+                        <rect x={120} y={112} width={196} height={116} rx={16} fill={k > 0.6 ? 'url(#gHot)' : '#64748b'} stroke="#0f172a" strokeWidth={4} />
+                        <Lbl x={218} y={148} color="#ffffff" size={20}>Bloque Metálico</Lbl>
+                        <PillLbl x={218} y={192} bg="#ffffff" color="#0f172a" border="#0f172a" size={14}>m = 10 g · Ce = 0,5</PillLbl>
+                        <path d="M 188 272 Q 218 228 248 272 Q 218 258 188 272 Z" fill="#ff9a00" stroke="#dc2626" strokeWidth={3} />
+                        <PillLbl x={218} y={295} bg="#fff7ed" color="#9a3412" border="#ea580c" size={14}>Q = +150 cal</PillLbl>
+                        <rect x={392} y={70} width={28} height={175} rx={14} fill="#e2e8f0" stroke="#0f172a" strokeWidth={3} />
+                        <rect x={397} y={240 - barH} width={18} height={barH} rx={9} fill="#dc2626" />
+                        <circle cx={406} cy={248} r={20} fill="#dc2626" stroke="#0f172a" strokeWidth={3} />
+                        <PillLbl x={476} y={240 - barH} bg="#ffffff" color="#991b1b" border="#dc2626" size={16}>{`${Tcur} °C`}</PillLbl>
+                        {step === 2 && e === null && <PillLbl x={218} y={54} bg="#fefce8" color="#854d0e" border="#ca8a04" size={16}>ΔT = 150 ÷ 5 = 30 °C</PillLbl>}
+                        {fin && e === null && <Badge x={218} y={54}>T₀ = 10°C → Tf = 40°C</Badge>}
+                    </g>
+                );
+            };
+            const chips = [
+                { l: 'Calor Q', v: R`150\text{ cal}`, c: '#ea580c', on: true },
+                { l: 'Variación ΔT', v: R`30^\circ\text{C}`, c: '#7c3aed', on: step >= 2 },
+                { l: 'Temp. Inicial', v: R`10^\circ\text{C}`, c: '#059669', on: step >= 3 }
+            ];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Calor sensible · Calentamiento de bloque metálico" render={render} chips={chips}
+                anim={{ label: 'Entregar 150 cal', ms: 1600, say: R`Al entregar $150\text{ cal}$, la temperatura sube $30^\circ\text{C}$ desde $T_0 = 10^\circ\text{C}$ hasta $40^\circ\text{C}$.` }} />;
+        };
+
+        // ---------- ESCENA 9: Mezcla Térmica / Diagrama lineal (Ej. 12, 13, 14 y 15) ----------
+        const SceneThermalMix = ({ ex, step, say }) => {
+            const p = ex.p;
+            const render = ({ step, e, fin }) => {
+                const k = e === null ? (step === 0 ? 0.45 : step === 1 ? 0.75 : 1) : e;
+                const xA = 95, xB = 465, frac = (p.Te - p.TA) / (p.TB - p.TA);
+                const xE = xA + frac * (xB - xA);
+                return (
+                    <g>
+                        <rect x={35} y={30} width={188} height={78} rx={16} fill="url(#gCold)" stroke="#0f172a" strokeWidth={3} />
+                        <Lbl x={129} y={54} color="#ffffff" size={17}>{p.nameA}</Lbl>
+                        <PillLbl x={129} y={86} bg="#ffffff" color="#1e3a8a" border="#1d4ed8" size={13}>{`${p.mA} · Ce = ${p.ceA}`}</PillLbl>
+
+                        <rect x={337} y={30} width={188} height={78} rx={16} fill="url(#gHot)" stroke="#0f172a" strokeWidth={3} />
+                        <Lbl x={431} y={54} color="#ffffff" size={17}>{p.nameB}</Lbl>
+                        <PillLbl x={431} y={86} bg="#ffffff" color="#991b1b" border="#dc2626" size={13}>{`${p.mB} · Ce = ${p.ceB}`}</PillLbl>
+
+                        <line x1={xA} y1={214} x2={xB} y2={214} stroke="#0f172a" strokeWidth={5} strokeLinecap="round" />
+                        <circle cx={xA} cy={214} r={9} fill="#1d4ed8" stroke="#fff" strokeWidth={2.5} />
+                        <circle cx={xB} cy={214} r={9} fill="#dc2626" stroke="#fff" strokeWidth={2.5} />
+                        <circle cx={xE} cy={214} r={11} fill="#059669" stroke="#fff" strokeWidth={3} />
+                        <Lbl x={xA} y={246} color="#1e3a8a" size={18}>{`${p.TA}°C`}</Lbl>
+                        <Lbl x={xB} y={246} color="#991b1b" size={18}>{`${p.TB}°C`}</Lbl>
+                        <PillLbl x={xE} y={248} bg="#ecfdf5" color="#065f46" border="#059669" size={15}>{p.unknown === 'Te' && !fin ? 'Te = ?' : `Te = ${p.Te}°C`}</PillLbl>
+
+                        <path d={`M ${xA} 204 Q ${(xA + xE) / 2} ${204 - 76 * k} ${xE - 6} 204`} fill="none" stroke="#1d4ed8" strokeWidth={4.5} />
+                        <path d={`M ${xB} 204 Q ${(xB + xE) / 2} ${204 - 76 * k} ${xE + 6} 204`} fill="none" stroke="#dc2626" strokeWidth={4.5} />
+                        <PillLbl x={(xA + xE) / 2} y={146} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={14}>QG (gana)</PillLbl>
+                        <PillLbl x={(xB + xE) / 2} y={146} bg="#fef2f2" color="#991b1b" border="#dc2626" size={14}>QP (pierde)</PillLbl>
+                        {fin && <Badge x={280} y={292}>{p.unknown === 'Te' ? `Te = ${p.Te}°C` : p.unknown === 'Ce' ? `Ce = ${p.ceVal} cal/g°C` : `m = ${p.mVal} g`}</Badge>}
+                    </g>
+                );
+            };
+            const chips = [
+                { l: 'Frío', v: R`${p.TA}^\circ\text{C}`, c: '#1d4ed8', on: true },
+                { l: 'Caliente', v: R`${p.TB}^\circ\text{C}`, c: '#dc2626', on: true },
+                { l: 'Resultado', v: ex.ans.display, c: '#059669', on: step >= 3 }
+            ];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Diagrama lineal de equilibrio térmico" render={render} chips={chips}
+                anim={{ label: 'Mezclar cuerpos', ms: 1600, say: R`El calor fluye del cuerpo caliente ($${p.TB}^\circ\text{C}$) al frío ($${p.TA}^\circ\text{C}$) hasta igualar temperaturas en $T_e = ${p.Te}^\circ\text{C}$.` }} />;
+        };
+
+        // ---------- ESCENA 10: Ley de Coulomb (Ej. 16, 17 y 18) ----------
+        const SceneCoulomb = ({ ex, step, say }) => {
+            const p = ex.p;
+            const render = ({ step, e, fin }) => {
+                const k = e === null ? 1 : 0.35 + 0.65 * e;
+                if (p.mode === 'pair') {
+                    const shift = e === null ? 0 : e * 24;
+                    return (
+                        <g>
+                            <line x1={120} y1={160} x2={440} y2={160} stroke="#64748b" strokeWidth={3} strokeDasharray="6 6" />
+                            <Charge x={140 + shift} y={160} sign={p.s1} r={26} name={p.q1} />
+                            <Charge x={420 - shift} y={160} sign={p.s2} r={26} name={p.q2} />
+                            <Arrow x1={170 + shift} y1={160} x2={170 + shift + 85 * k} y2={160} color="#be185d" w={6} label="Fe →" ly={130} />
+                            <Arrow x1={390 - shift} y1={160} x2={390 - shift - 85 * k} y2={160} color="#be185d" w={6} label="← Fe" ly={130} />
+                            <DimLine x1={140} x2={420} y={222} label={`d = ${p.d}`} />
+                            {step === 1 && <PillLbl x={280} y={52} bg="#eff6ff" color="#1e3a8a" border="#2563eb" size={15}>Fe = k · |q₁·q₂| / d²</PillLbl>}
+                            {fin && <Badge x={280} y={52}>{`Atracción: Fe = ${p.F}`}</Badge>}
+                        </g>
+                    );
+                }
+                return (
+                    <g>
+                        <line x1={65} y1={160} x2={505} y2={160} stroke="#64748b" strokeWidth={3} strokeDasharray="6 6" />
+                        <Charge x={95} y={160} sign={1} r={23} name={`q₁ = ${p.q1}`} />
+                        <Charge x={230} y={160} sign={1} r={22} name={`q₂ = ${p.q2}`} />
+                        <Charge x={335} y={160} sign={1} r={19} name={`q₀ = ${p.q0}`} />
+                        <DimLine x1={95} x2={230} y={216} label="3 cm" />
+                        <DimLine x1={230} x2={335} y={216} label="2 cm" />
+                        {step >= 1 && <Arrow x1={358} y1={144} x2={358 + 70 * k} y2={144} color="#c2410c" w={5} label="F₁₀ = 360" lx={418} ly={120} />}
+                        {step >= 2 && <Arrow x1={358} y1={176} x2={358 + 125 * k} y2={176} color="#6d28d9" w={6} label="F₂₀ = 1800" lx={438} ly={204} />}
+                        {fin && <Badge x={280} y={52}>FR = 360 + 1800 = 2160 N →</Badge>}
+                    </g>
+                );
+            };
+            const chips = p.mode === 'pair'
+                ? [{ l: 'Interacción', v: R`\text{Atracción}`, c: '#be185d', on: true }, { l: 'Distancia', v: R`\text{${p.d}}`, c: '#0284c7', on: true }, { l: 'Fuerza Fe', v: ex.ans.display, c: '#059669', on: step >= 3 }]
+                : [{ l: 'F₁₀', v: R`360\text{ N}`, c: '#c2410c', on: step >= 1 }, { l: 'F₂₀', v: R`1800\text{ N}`, c: '#6d28d9', on: step >= 2 }, { l: 'Total FR', v: R`2160\text{ N}`, c: '#059669', on: step >= 3 }];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Interacción electrostática · Ley de Coulomb" render={render} chips={chips}
+                anim={{ label: 'Simular fuerza', ms: 1400, say: p.mode === 'pair' ? R`Cargas de signos opuestos se atraen con fuerzas de igual módulo y sentidos contrarios.` : R`Tanto $q_1$ como $q_2$ repelen a $q_0$ hacia la derecha: sus fuerzas se suman.` }} />;
+        };
+
+        // ---------- ESCENA 11: Trabajo y Potencial Eléctrico (Ej. 19) ----------
+        const SceneWork = ({ ex, step, say }) => {
+            const render = ({ step, e, fin }) => {
+                const k = e === null ? (step === 0 ? 0 : step === 1 ? 0.45 : step === 2 ? 0.8 : 1) : e;
+                const qx = 430 - k * 140;
+                const wNow = Math.round(36 * k);
+                return (
+                    <g>
+                        <circle cx={150} cy={165} r={140} fill="none" stroke="#7c3aed" strokeWidth={2.5} strokeDasharray="6 6" />
+                        <circle cx={150} cy={165} r={280} fill="none" stroke="#0284c7" strokeWidth={2.5} strokeDasharray="6 6" />
+                        <Charge x={150} y={165} sign={1} r={28} name="Q = 2×10⁻³ C" />
+                        <circle cx={290} cy={165} r={7} fill="#6d28d9" />
+                        <Lbl x={290} y={132} color="#581c87" size={16}>B (1 m)</Lbl>
+                        {step >= 1 && <PillLbl x={290} y={202} bg="#f5f3ff" color="#581c87" border="#7c3aed" size={14}>VB = 18 MV</PillLbl>}
+                        <circle cx={430} cy={165} r={7} fill="#0369a1" />
+                        <Lbl x={430} y={132} color="#1e3a8a" size={16}>A (2 m)</Lbl>
+                        <PillLbl x={430} y={202} bg="#eff6ff" color="#1e3a8a" border="#0284c7" size={14}>VA = 9 MV</PillLbl>
+                        <Arrow x1={420} y1={165} x2={302} y2={165} color="#be185d" w={4.5} dash="5 4" />
+                        <Charge x={qx} y={165} sign={1} r={16} />
+                        <PillLbl x={qx} y={240} bg="#fff1f2" color="#9f1239" border="#e11d48" size={14}>q = 4 μC</PillLbl>
+                        <PillLbl x={450} y={50} bg="#0f172a" color="#c6ff00" border="#00f0ff" size={17}>{`W = ${wNow} J`}</PillLbl>
+                        {fin && e === null && <Badge x={215} y={50}>W(A→B) = 36 J</Badge>}
+                    </g>
+                );
+            };
+            const chips = [
+                { l: 'VA (2 m)', v: R`9\times10^6\text{ V}`, c: '#0284c7', on: step >= 0 },
+                { l: 'VB (1 m)', v: R`18\times10^6\text{ V}`, c: '#7c3aed', on: step >= 1 },
+                { l: 'Trabajo W', v: R`36\text{ J}`, c: '#059669', on: step >= 3 }
+            ];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Trabajo eléctrico entre superficies equipotenciales" render={render} chips={chips}
+                anim={{ label: 'Trasladar carga q', ms: 1800, say: R`Al acercar $q$ de $A$ ($2\text{ m}$) a $B$ ($1\text{ m}$) venciendo la repulsión, el agente externo realiza **$36\text{ J}$** de trabajo.` }} />;
+        };
+
+        // ---------- ESCENA 12: Relación Potencial y Campo Eléctrico (Ej. 20) ----------
+        const SceneFieldPot = ({ ex, step, say }) => {
+            const render = ({ step, e, fin }) => {
+                const k = e === null ? 1 : 0.35 + 0.65 * e;
+                return (
+                    <g>
+                        <circle cx={155} cy={165} r={220 * k} fill="none" stroke="#7c3aed" strokeWidth={3} strokeDasharray="7 6" />
+                        <line x1={155} y1={165} x2={375} y2={165} stroke="#475569" strokeWidth={2.5} strokeDasharray="6 6" />
+                        <Charge x={155} y={165} sign={1} r={28} name={fin ? 'Q = 0,2 μC' : 'Q = ?'} />
+                        <circle cx={375} cy={165} r={9} fill="#0f172a" stroke="#fff" strokeWidth={2.5} />
+                        <Lbl x={375} y={136} size={18}>P</Lbl>
+                        <PillLbl x={375} y={104} bg="#f5f3ff" color="#581c87" border="#7c3aed" size={15}>V = 600 V</PillLbl>
+                        <Arrow x1={386} y1={165} x2={386 + 115 * k} y2={165} color="#be185d" w={6} label="E = 200 N/C" lx={455} ly={196} />
+                        <DimLine x1={155} x2={375} y={226} label={step >= 1 ? 'd = V/E = 3 m' : 'd = ?'} color={step >= 1 ? '#047857' : '#9f1239'} />
+                        {step === 2 && <PillLbl x={280} y={48} bg="#fefce8" color="#854d0e" border="#ca8a04" size={16}>600 = 3×10⁹ · Q</PillLbl>}
+                        {fin && <Badge x={280} y={48}>Q = 0,2 μC</Badge>}
+                    </g>
+                );
+            };
+            const chips = [
+                { l: 'Potencial V', v: R`600\text{ V}`, c: '#7c3aed', on: true },
+                { l: 'Distancia d', v: R`3\text{ m}`, c: '#0284c7', on: step >= 1 },
+                { l: 'Carga Q', v: R`0{,}2\ \mu\text{C}`, c: '#059669', on: step >= 3 }
+            ];
+            return <PhysicsScene ex={ex} step={step} say={say} title="Carga puntual · Relación directa V = E · d" render={render} chips={chips}
+                anim={{ label: 'Expandir equipotencial', ms: 1600, say: R`En el punto $P$ coinciden la superficie equipotencial $V = 600\text{ V}$ y el campo $E = 200\text{ N/C}$, determinando $d = 3\text{ m}$ y $Q = 0{,}2\ \mu\text{C}$.` }} />;
+        };
+
+        const KIND = {
+            field1d: SceneField1D, fieldTri: SceneFieldTri, fieldArc: SceneFieldArc,
+            float: SceneFloat, pool: ScenePool, rise: SceneRise, stake: SceneStake,
+            heatBlock: SceneHeatBlock, thermalMix: SceneThermalMix,
+            coulomb: SceneCoulomb, work: SceneWork, fieldPot: SceneFieldPot
+        };
+        const SCENES = {}; EXERCISES.forEach(e => { SCENES[e.id] = KIND[e.kind]; });
+
+        // =========================================================================
+        // 8. LABORATORIO (50% IZQUIERDA OPERACIONES AL 100% / 50% DERECHA GRÁFICO)
+        // =========================================================================
+        const BrandTitle = ({ small = false }) => (
+            <div className={`font-black leading-tight ${small ? 'text-base sm:text-xl lg:text-2xl' : ''}`}>
+                <span className="text-[#ffe600] drop-shadow-[0_0_10px_rgba(255,230,0,0.5)]">TuProfe20 Lab</span>
+                <span className="text-white/70"> · </span>
+                <span className="neon-text">Refuerzo Integral de Física</span>
+            </div>
+        );
+
+        const MuteBtn = ({ muted, onClick, className = '' }) => (
+            <button onClick={onClick} aria-label={muted ? 'Activar sonido' : 'Silenciar'} title={muted ? 'Activar sonido' : 'Silenciar'}
+                className={`shrink-0 w-12 h-12 rounded-2xl bg-white/10 border-2 border-white/30 backdrop-blur-md text-white flex items-center justify-center hover:bg-white/20 active:scale-95 transition-all ${className}`}>
+                {muted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+            </button>
+        );
+
+        const StepItem = ({ s, i, current }) => (
+            <div data-step={i} className={`rounded-2xl px-3 sm:px-3.5 py-2.5 border-2 transition-all opacity-100 ${s.final ? 'bg-gradient-to-br from-[#ecfdf5] to-[#d1fae5] border-[#10b981] ' + (current ? 'animate-finalGlowNeon' : '') : current ? 'bg-white border-[#ff2e93] shadow-[0_0_16px_rgba(255,46,147,0.35)] animate-fadeUp' : 'bg-white border-[#c4b5fd] shadow-sm'}`}>
+                <div className={`flex items-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-wider ${s.final ? 'text-emerald-800' : current ? 'text-[#c026d3]' : 'text-[#5b21b6]'}`}>
+                    <span className={`inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1 rounded-lg ${s.final ? 'bg-emerald-600 text-white' : current ? 'bg-[#ff2e93] text-white' : 'bg-[#7c3aed] text-white'}`}>{s.final ? '★' : i + 1}</span>
+                    {s.t}
+                </div>
+                <div className={`mt-1.5 flex flex-col gap-1 ${s.final ? 'm-final' : 'm-step'}`}>
+                    {s.tex.map((t, j) => <Tex key={j} block tex={s.final && j === s.tex.length - 1 ? R`\boxed{${t}}` : t} />)}
+                </div>
+                {s.note && (
+                    <div className="mt-2 rounded-xl border-[3px] border-[#f59e0b] bg-[#fffbeb] px-2.5 py-2 text-slate-900 text-xs sm:text-sm font-bold leading-snug animate-fadeUp m-dark">
+                        <div className="font-black text-[#b45309] uppercase tracking-wider text-[11px] sm:text-xs mb-0.5">📘 Nota docente</div>
+                        <Tx hl="text-[#b45309]" text={s.note} />
+                    </div>
+                )}
+            </div>
+        );
+
+        const Lab = ({ idx, setIdx, done, markDone, muted, toggleMute, goHome }) => {
+            const ex = EXERCISES[idx], steps = ex.steps, last = steps.length - 1;
+            const [stepRaw, setStep] = useState(0);
+            const step = Math.min(stepRaw, last);
+            const [msg, setMsg] = useState(null);
+            const [sceneKey, setSceneKey] = useState(0);
+            const [confetti, fire] = useConfetti();
+            const wb = useWhiteboard();
+            const boardRef = useRef(null);
+            const Scene = SCENES[ex.id];
+
+            const go = (n) => {
+                n = Math.max(0, Math.min(last, n));
+                setMsg(null); setStep(n);
+                if (n === last && step !== last) { sfx('success'); fire(); markDone(ex.id); }
+                else sfx(n < step ? 'pop-reverse' : 'pop');
+            };
+            const next = () => {
+                AudioController.init(); AudioController.startBGM();
+                if (step < last) go(step + 1);
+                else if (idx < EXERCISES.length - 1) { sfx('swoosh'); setIdx(idx + 1); }
+                else { sfx('swoosh'); goHome(); }
+            };
+            const prev = () => step > 0 && go(step - 1);
+            const reset = () => { sfx('swoosh'); setStep(0); setMsg(null); setSceneKey(k => k + 1); };
+
+            useEffect(() => {
+                const k = (e) => {
+                    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+                    if (e.key === 'ArrowRight') next();
+                    if (e.key === 'ArrowLeft') prev();
+                };
+                window.addEventListener('keydown', k);
+                return () => window.removeEventListener('keydown', k);
+            });
+            useEffect(() => {
+                const c = boardRef.current; if (!c) return;
+                const el = c.querySelector(`[data-step="${step}"]`);
+                if (el && c.scrollHeight > c.clientHeight + 2) c.scrollTo({ top: Math.max(0, el.offsetTop - 8), behavior: 'smooth' });
+            }, [step, idx]);
+
+            const say = useCallback((t) => setMsg(t), []);
+            const text = msg || steps[step].say;
+
+            return (
+                <div className="lab-shell relative z-10 flex flex-col gap-2 safe-x safe-t safe-b">
+                    {confetti}
+                    <header className="flex items-center gap-2 sm:gap-3">
+                        <button onClick={() => { sfx('swoosh'); goHome(); }} aria-label="Portada" title="Portada"
+                            className="shrink-0 h-12 px-3 rounded-2xl bg-white/10 border-2 border-white/30 backdrop-blur-md text-white flex items-center gap-1.5 font-black hover:bg-white/20 active:scale-95">
+                            <Home size={22} /><span className="hidden sm:inline">Portada</span>
+                        </button>
+                        <div className="flex-1 min-w-0">
+                            <BrandTitle small />
+                            <div className="hide-short text-[11px] sm:text-xs font-bold text-white/65 truncate">Campo Eléctrico · Hidrostática · Calorimetría · Electrostática (20 ejercicios)</div>
+                        </div>
+                        <MuteBtn muted={muted} onClick={toggleMute} />
+                    </header>
+
+                    <nav className="ex-nav" aria-label="Ejercicios del 1 al 20">
+                        {EXERCISES.map((e, i) => (
+                            <button key={e.id} onClick={() => { sfx('swoosh'); setIdx(i); }} aria-current={i === idx ? 'true' : undefined} title={`${e.id}. ${e.orig}: ${e.short}`}
+                                className={`relative !min-w-0 min-h-[44px] h-11 rounded-2xl font-black text-sm sm:text-base border-2 transition-all active:scale-95 ${i === idx ? 'text-[#0a0322] border-white scale-[1.05]' : 'bg-white/10 text-white border-white/25 hover:bg-white/20'}`}
+                                style={i === idx ? { background: e.color, boxShadow: `0 0 18px ${e.color}` } : {}}>
+                                {e.id}
+                                {done.includes(e.id) && <span className="absolute -top-1.5 -right-1 w-5 h-5 rounded-full bg-[#c6ff00] text-[#0a0322] text-[11px] leading-5 border-2 border-[#0a0322]">✓</span>}
+                            </button>
+                        ))}
+                    </nav>
+
+                    <main className="lab-main">
+                        <div className="stage relative flex flex-col rounded-[1.6rem] overflow-hidden bg-white border-[5px] border-white shadow-[0_0_0_3px_rgba(255,61,242,0.8),0_0_30px_rgba(255,61,242,0.45),0_25px_55px_rgba(0,0,0,0.5)]">
+                            <div className="shrink-0 bg-[#0a0322] px-2.5 sm:px-4 py-2 border-b-4" style={{ borderColor: ex.color }}>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-black text-xs sm:text-sm text-[#0a0322]" style={{ background: ex.color }}>
+                                        {ex.emoji} #{ex.id} · {ex.orig}
+                                    </span>
+                                    {wb.toolbar}
+                                </div>
+                                <p className="mt-1.5 text-white font-extrabold text-sm sm:text-base lg:text-lg leading-snug m-head"><Tx text={ex.stmt} hl="text-[#ffe600]" /></p>
+                            </div>
+                            <div className="split relative flex-1 min-h-0">
+                                {wb.canvas}
+                                {/* 50% IZQUIERDA: Operaciones matemáticas paso a paso en LaTeX al 100% */}
+                                <aside className="split-side flex flex-col gap-2 p-2.5 sm:p-3 bg-gradient-to-b from-[#f5e1ff] to-[#d9c2ff] text-slate-900">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-widest text-[#5b21b6]">Resolución paso a paso (100% visible)</span>
+                                        <div className="flex gap-1" aria-hidden="true">{steps.map((_, i) => <span key={i} className={`h-2.5 rounded-full transition-all ${i <= step ? 'bg-[#ff2e93] w-5' : 'bg-white w-2.5'}`} />)}</div>
+                                    </div>
+                                    <div ref={boardRef} className="relative scroll-y thin-scroll flex-1 min-h-0 flex flex-col gap-2 pr-0.5">
+                                        {steps.slice(0, step + 1).map((s, i) => <StepItem key={ex.id + '-' + i} s={s} i={i} current={i === step} />)}
+                                    </div>
+                                    <RobotSays text={text} step={step} maxSteps={last} highlight={!!msg} />
+                                    <div className="flex gap-1.5 items-stretch">
+                                        <BigBtn kind="violet" onClick={prev} disabled={step === 0} className="px-3" title="Paso anterior"><ChevronLeft size={20} /><span className="hidden min-[420px]:inline">Anterior</span></BigBtn>
+                                        <div className="shrink-0 min-w-[3.2rem] rounded-2xl bg-[#7c3aed] text-white font-black flex items-center justify-center text-sm px-1.5">{step + 1}/{steps.length}</div>
+                                        <BigBtn kind={step === last ? 'ok' : 'hot'} onClick={next} className="flex-1 min-w-0">
+                                            <span className="truncate">{step < last ? '¡Siguiente paso!' : idx < EXERCISES.length - 1 ? `¡Ejercicio ${ex.id + 1}!` : '¡Terminé los 20!'}</span><ChevronRight size={20} />
+                                        </BigBtn>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                        <BigBtn kind="lime" small onClick={() => go(last)} disabled={step === last}>👁️ Ver todo</BigBtn>
+                                        <BigBtn kind="light" small onClick={reset}>↺ Reiniciar</BigBtn>
+                                    </div>
+                                </aside>
+                                {/* 50% DERECHA: Gráfico interactivo de alto contraste */}
+                                <section className="split-main scroll-y thin-scroll relative bg-slate-50 p-2.5 sm:p-3 flex flex-col" aria-label="Esquema interactivo">
+                                    <div className="absolute inset-0 opacity-[0.05] pointer-events-none bg-[radial-gradient(#0f172a_1.5px,transparent_1.5px)] [background-size:20px_20px]" />
+                                    <Scene key={ex.id + '-' + sceneKey} ex={ex} step={step} say={say} />
+                                </section>
+                            </div>
+                        </div>
+                    </main>
+
+                    <footer className="hide-short text-center text-[11px] font-bold text-white/50 flex items-center justify-center gap-1.5">
+                        <Rocket size={12} /> TuProfe20 Lab · Mantén Shift con el lápiz para líneas rectas (0°, 45°, 90°) · ← → para avanzar · Esc vuelve a «Usar»
+                    </footer>
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 9. PORTADA CON FILTROS POR TEMA
+        // =========================================================================
+        const BLOCKS = ['Todos', 'Campo Eléctrico', 'Hidrostática', 'Calorimetría', 'Electrostática'];
+
+        const Cover = ({ start, done, muted, toggleMute }) => {
+            const [filter, setFilter] = useState('Todos');
+            const list = filter === 'Todos' ? EXERCISES : EXERCISES.filter(e => e.block === filter);
+            return (
+                <div className="relative z-10 screen-min flex flex-col safe-x safe-t safe-b">
+                    <div className="flex justify-end"><MuteBtn muted={muted} onClick={toggleMute} /></div>
+                    <div className="flex-1 w-full max-w-[110rem] mx-auto flex flex-col items-center gap-3 sm:gap-4 pb-4">
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border-2 border-yellow-300/70 backdrop-blur-md font-black text-[#ffe600] text-sm sm:text-base"><Rocket size={18} /> TuProfe20 Lab</div>
+                        <h1 className="text-center font-black uppercase tracking-tight leading-[0.95] text-[2rem] min-[420px]:text-5xl sm:text-6xl lg:text-7xl">
+                            <span className="neon-text-big">Refuerzo Integral</span><br /><span className="neon-text-big">de Física</span>
+                        </h1>
+                        <p className="text-center text-white/85 font-extrabold text-sm sm:text-lg">Campo Eléctrico · Hidrostática · Calorimetría · Electrostática · 20 ejercicios paso a paso</p>
+                        <div className="w-full max-w-2xl">
+                            <RobotSays text={R`¡Hola! Elige cualquiera de los **20 ejercicios** de refuerzo (5 por cada tema). A la izquierda tienes las **operaciones paso a paso al 100%** para tomar apuntes, a la derecha el **gráfico interactivo** y arriba la pizarra con **Lápiz + Shift**. 🚀`} step={1} maxSteps={3} className="[&_.bg-white]:text-left" />
+                        </div>
+                        <BigBtn kind="hot" onClick={() => start(0)} className="text-lg sm:text-xl px-8 shadow-[0_0_24px_rgba(255,46,147,0.6)]">🚀 ¡Empezar con el ejercicio 1!</BigBtn>
+
+                        <div className="flex flex-wrap justify-center gap-1.5 mt-1">
+                            {BLOCKS.map(b => (
+                                <button key={b} onClick={() => { sfx('pop'); setFilter(b); }}
+                                    className={`px-3.5 py-1.5 rounded-full font-black text-xs sm:text-sm border-2 transition-all ${filter === b ? 'bg-[#c6ff00] text-[#0a0322] border-white shadow-[0_0_16px_rgba(198,255,0,0.6)]' : 'bg-white/10 text-white border-white/25 hover:bg-white/20'}`}>
+                                    {b} {b !== 'Todos' ? `(${EXERCISES.filter(e => e.block === b).length})` : `(${EXERCISES.length})`}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="w-full grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3 mt-1">
+                            {list.map(e => {
+                                const realIdx = EXERCISES.findIndex(x => x.id === e.id);
+                                return (
+                                    <button key={e.id} onClick={() => start(realIdx)}
+                                        className="group relative text-left rounded-[1.4rem] border-[3px] border-white/25 bg-white/10 backdrop-blur-md p-2.5 sm:p-3 hover:border-yellow-300 hover:-translate-y-1 active:scale-[0.98] transition-all overflow-hidden flex flex-col gap-1.5">
+                                        <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ background: `linear-gradient(135deg, ${e.color}, transparent 70%)` }} />
+                                        <div className="relative flex items-center gap-2">
+                                            <span className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg text-[#0a0322]" style={{ background: e.color, boxShadow: `0 0 14px ${e.color}` }}>{e.id}</span>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="font-black text-white text-sm sm:text-base leading-tight">{e.emoji} {e.short}</div>
+                                                <div className="text-[11px] sm:text-xs font-bold text-white/75">{e.orig} · {e.tag}</div>
+                                            </div>
+                                            {done.includes(e.id) && <span className="shrink-0 w-7 h-7 rounded-full bg-[#c6ff00] text-[#0a0322] font-black flex items-center justify-center text-sm">✓</span>}
+                                        </div>
+                                        <div className="relative rounded-xl bg-white/95 px-2 py-1 m-card text-center overflow-hidden"><Tex tex={e.preview} /></div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                    <footer className="text-center text-[11px] sm:text-xs font-bold text-white/45">TuProfe20 Lab · Refuerzo Integral de Física · 20 ejercicios interactivos</footer>
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 10. APP PRINCIPAL
+        // =========================================================================
+        const App = () => {
+            const [view, setView] = useState('cover');
+            const [idx, setIdx] = useState(0);
+            const [muted, setMuted] = useState(false);
+            const [done, setDone] = useState(() => { try { return JSON.parse(localStorage.getItem('tp20_fisica20_done') || '[]'); } catch (e) { return []; } });
+            const markDone = useCallback((id) => setDone(d => {
+                if (d.includes(id)) return d;
+                const n = [...d, id];
+                try { localStorage.setItem('tp20_fisica20_done', JSON.stringify(n)); } catch (e) {}
+                return n;
+            }), []);
+
+            useEffect(() => {
+                const h = () => { AudioController.init(); AudioController.startBGM(); };
+                window.addEventListener('pointerdown', h, { once: true });
+                return () => window.removeEventListener('pointerdown', h);
+            }, []);
+
+            const toggleMute = () => { AudioController.init(); setMuted(AudioController.toggleMute()); };
+            const start = (i) => { AudioController.init(); AudioController.startBGM(); sfx('swoosh'); setIdx(i); setView('lab'); window.scrollTo(0, 0); };
+            const pick = (i) => { setIdx(i); window.scrollTo(0, 0); };
+
+            return (
+                <div className="app-bg relative screen-min overflow-x-hidden font-['Nunito']">
+                    <FloatingBackground />
+                    {view === 'cover'
+                        ? <Cover start={start} done={done} muted={muted} toggleMute={toggleMute} />
+                        : <Lab key={idx} idx={idx} setIdx={pick} done={done} markDone={markDone} muted={muted} toggleMute={toggleMute} goHome={() => { setView('cover'); window.scrollTo(0, 0); }} />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
